@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://quananh87.github.io/quananh-technology/sitemap.xml
