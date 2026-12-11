@@ -291,7 +291,7 @@ footer li{list-style:none;padding:3px 0}
   <p>Thiết kế – cung cấp – thi công trọn gói. Tiết kiệm điện, an ninh 24/7, điều khiển thông minh chỉ với một chạm.</p>
   <div class="cta"><a class="btn" href="tel:0937677889">📞 Gọi tư vấn ngay</a><a class="btn o" href="#hang-muc">Xem giải pháp</a></div>
   </div>
-  <div class="hban"><img id="bn" src="banner.jpg" alt="Quan Anh Technology - Lap dat camera, dien mat troi, smarthome TP.HCM" width="1000" height="563" alt="Quan Anh Technology – Giải pháp công nghệ toàn diện: điện mặt trời, smarthome, camera quan sát"></div>
+  <div class="hban"><img id="bn" src="banner.jpg" width="1000" height="563" alt="Quan Anh Technology – Giải pháp công nghệ toàn diện: điện mặt trời, smarthome, camera quan sát"></div>
   </div>
   <div class="stats">
     <div class="stat"><b>100+</b><span>Công trình đã thực hiện</span></div>
@@ -494,7 +494,7 @@ const POSTS = [
 ];
 const $ = s => document.querySelector(s);
 let cur = 'nlmt';
-const media = (img, icon) => img ? `<img src="${img}" alt="" loading="lazy">` : icon;
+const media = (img, icon, alt) => img ? `<img src="${img}" alt="${alt||''}" loading="lazy">` : icon;
 
 function renderTabs(){
   $('#tabs').innerHTML = Object.entries(CATS).map(([k,v]) =>
@@ -504,7 +504,7 @@ function renderTabs(){
 function renderProducts(){
   $('#prbar').classList.toggle('on',admin);
   const list=prods.filter(p=>p.cat===cur).sort((a,b)=>(a.ts||0)-(b.ts||0));
-  $('#products').innerHTML=list.length?list.map(p=>`<div class="card pc" data-pid="${esc(p.id)}"><div class="im">${media(esc(p.img),(CATS[p.cat]||{}).icon||'📦')}</div><div class="bd"><span class="tag">${esc(p.tag)}</span><h4>${esc(p.name)}</h4><div class="pr">${esc(p.price)}</div><span class="go">Xem chi tiết</span>${admin?`<div class="mini"><button data-pe="${esc(p.id)}">Sửa</button><button data-pd="${esc(p.id)}">Xóa</button></div>`:''}</div></div>`).join(''):'<p style="text-align:center;color:var(--mu);grid-column:1/-1">Đang cập nhật sản phẩm...</p>';
+  $('#products').innerHTML=list.length?list.map(p=>`<div class="card pc" data-pid="${esc(p.id)}"><div class="im">${media(esc(p.img),(CATS[p.cat]||{}).icon||'📦',esc(p.name))}</div><div class="bd"><span class="tag">${esc(p.tag)}</span><h4>${esc(p.name)}</h4><div class="pr">${esc(p.price)}</div><span class="go">Xem chi tiết</span>${admin?`<div class="mini"><button data-pe="${esc(p.id)}">Sửa</button><button data-pd="${esc(p.id)}">Xóa</button></div>`:''}</div></div>`).join(''):'<p style="text-align:center;color:var(--mu);grid-column:1/-1">Đang cập nhật sản phẩm...</p>';
 }
 function renderWhy(){
   $('#wbar').classList.toggle('on',admin);
@@ -595,7 +595,7 @@ if(db){
 }
 function viewProduct(id){const p=prods.find(x=>x.id===id);if(!p)return;
   const d=(p.desc||'').trim()?esc(p.desc).split(/\n{2,}/).map(t=>`<p>${t.replace(/\n/g,'<br>')}</p>`).join(''):'<p>Liên hệ để được tư vấn và báo giá chi tiết.</p>';
-  openM((p.img?`<img class="cv" src="${esc(p.img)}" alt="">`:'')+`<div class="sub">${esc(p.tag)}</div><h3>${esc(p.name)}</h3><div class="prc">${esc(p.price)}</div>${d}<div class="acts"><a class="btn" href="tel:0937677889">📞 Gọi tư vấn</a><a class="btn o" href="https://zalo.me/0937677889" target="_blank" rel="noopener">💬 Nhắn Zalo</a></div>`)}
+  openM((p.img?`<img class="cv" src="${esc(p.img)}" alt="${esc(p.name)}">`:'')+`<div class="sub">${esc(p.tag)}</div><h3>${esc(p.name)}</h3><div class="prc">${esc(p.price)}</div>${d}<div class="acts"><a class="btn" href="tel:0937677889">📞 Gọi tư vấn</a><a class="btn o" href="https://zalo.me/0937677889" target="_blank" rel="noopener">💬 Nhắn Zalo</a></div>`)}
 function editProduct(id){
   const p=prods.find(x=>x.id===id)||{cat:cur,name:'',tag:'',price:'Liên hệ',img:'',desc:''};
   openM(`<h3>${id?'Sửa sản phẩm':'Thêm sản phẩm'}</h3><label>Hạng mục</label><select id="qc">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===p.cat?'selected':''}>${v.name}</option>`).join('')}</select><label>Tên sản phẩm</label><input id="qn" value="${esc(p.name)}"><label>Nhãn nhỏ (vd: Camera, Inverter)</label><input id="qt" value="${esc(p.tag)}"><label>Giá (vd: Liên hệ hoặc 2.500.000đ)</label><input id="qp" value="${esc(p.price)}"><label>Ảnh sản phẩm (chọn file hoặc dán link)</label><input type="file" id="qf" accept="image/*"><input id="qi" placeholder="https://..." value="${p.img&&p.img.startsWith('data:')?'':esc(p.img)}" style="margin-top:6px"><label>Mô tả chi tiết (xuống dòng 2 lần để tách đoạn)</label><textarea id="qd">${esc(p.desc)}</textarea><button class="btn" style="margin-top:16px" id="qs">💾 Lưu sản phẩm</button>`);
@@ -619,7 +619,7 @@ function renderPosts(){
   $('#ptabs').innerHTML=[['all','Tất cả']].concat(Object.entries(CATS).map(([k,v])=>[k,v.icon+' '+v.name])).map(([k,n])=>`<button class="tab ${k===pcat?'on':''}" data-p="${k}">${n}</button>`).join('');
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pcat=b.dataset.p;renderPosts()});
   const l=posts.filter(p=>pcat==='all'||p.cat===pcat).sort((a,b)=>b.ts-a.ts);
-  $('#posts').innerHTML=l.length?l.map(p=>`<div class="card" data-id="${p.id}" style="cursor:pointer"><div class="im">${media(esc(p.img),CATS[p.cat].icon)}</div><div class="bd"><span class="tag">${CATS[p.cat].name} • ${esc(p.date)}</span><h4>${esc(p.title)}</h4><span class="go">Đọc tiếp</span>${admin?`<div class="mini"><button data-e="${p.id}">Sửa</button><button data-d="${p.id}">Xóa</button></div>`:''}</div></div>`).join(''):'<p style="text-align:center;color:var(--mu);grid-column:1/-1">Chưa có bài viết ở mục này.</p>';
+  $('#posts').innerHTML=l.length?l.map(p=>`<div class="card" data-id="${p.id}" style="cursor:pointer"><div class="im">${media(esc(p.img),CATS[p.cat].icon,esc(p.title))}</div><div class="bd"><span class="tag">${CATS[p.cat].name} • ${esc(p.date)}</span><h4>${esc(p.title)}</h4><span class="go">Đọc tiếp</span>${admin?`<div class="mini"><button data-e="${p.id}">Sửa</button><button data-d="${p.id}">Xóa</button></div>`:''}</div></div>`).join(''):'<p style="text-align:center;color:var(--mu);grid-column:1/-1">Chưa có bài viết ở mục này.</p>';
   $('#pbar').classList.toggle('on',admin);
 }
 const mb=$('#mb'), ov=$('#ov');
@@ -627,7 +627,7 @@ const closeM=()=>{ov.classList.remove('on');mb.innerHTML=''};
 const openM=h=>{mb.innerHTML='<button class="x" onclick="closeM()">×</button>'+h;ov.classList.add('on');ov.scrollTop=0};
 ov.onclick=e=>{if(e.target===ov)closeM()};
 function readPost(id){const p=posts.find(x=>x.id===id);if(!p)return;
-  openM((p.img?`<img class="cv" src="${esc(p.img)}" alt="">`:'')+`<h3>${esc(p.title)}</h3><p style="color:var(--mu);font-size:13px">${CATS[p.cat].name} • ${esc(p.date)}</p>`+esc(p.body).split(/\n{2,}/).map(t=>`<p>${t.replace(/\n/g,'<br>')}</p>`).join(''))}
+  openM((p.img?`<img class="cv" src="${esc(p.img)}" alt="${esc(p.title)}">`:'')+`<h3>${esc(p.title)}</h3><p style="color:var(--mu);font-size:13px">${CATS[p.cat].name} • ${esc(p.date)}</p>`+esc(p.body).split(/\n{2,}/).map(t=>`<p>${t.replace(/\n/g,'<br>')}</p>`).join(''))}
 function editPost(id){const p=posts.find(x=>x.id===id)||{cat:'nlmt',title:'',body:'',img:''};
   openM(`<h3>${id?'Sửa bài viết':'Viết bài mới'}</h3><label>Hạng mục</label><select id="fc">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===p.cat?'selected':''}>${v.name}</option>`).join('')}</select><label>Tiêu đề</label><input id="ft" value="${esc(p.title)}"><label>Ảnh đại diện (chọn file hoặc dán link)</label><input type="file" id="ff" accept="image/*"><input id="fi" placeholder="https://..." value="${p.img&&p.img.startsWith('data:')?'':esc(p.img)}" style="margin-top:6px"><label>Nội dung (xuống dòng 2 lần để tách đoạn)</label><textarea id="fb">${esc(p.body)}</textarea><button class="btn" style="margin-top:16px" id="fs">💾 Lưu bài</button>`);
   let data=p.img&&p.img.startsWith('data:')?p.img:'';
@@ -653,7 +653,7 @@ $('#mig').onclick=()=>{let old=[];try{old=JSON.parse(localStorage.getItem(OLD_KE
   if(!old.length){alert('Trình duyệt này không có bài cũ nào cần chuyển (hãy mở bằng trình duyệt A đã viết bài).');return}
   if(confirm('Đưa '+old.length+' bài đang lưu trong trình duyệt này lên cloud?'))uploadAll(old).then(()=>alert('Đã chuyển xong')).catch(x=>alert('Lỗi: '+x.message))};
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => {cur = a.dataset.go; renderTabs(); renderProducts();}));
-$('#bn').onclick=()=>openM('<img class="cv" src="banner.jpg" alt="">');
+$('#bn').onclick=()=>openM('<img class="cv" src="banner.jpg" alt="Banner Quan Anh Technology - Camera, dien mat troi, smarthome TP.HCM">');
 /* ===== VIDEO: lưu thông tin ở Firestore (bộ sưu tập "videos"), file tải lên lưu ở Firebase Storage ===== */
 let vids=[];
 const vidInfo=u=>{u=(u||'').trim();let m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
@@ -664,7 +664,7 @@ function renderVideos(){
   $('#vbar').classList.toggle('on',admin);
   const l=[...vids].sort((a,b)=>(b.ts||0)-(a.ts||0));
   $('#videos').innerHTML=l.length?l.map(v=>{const i=vidInfo(v.url);
-    const th=i.t==='yt'?`<img src="https://img.youtube.com/vi/${i.id}/hqdefault.jpg" alt="" loading="lazy">`:'';
+    const th=i.t==='yt'?`<img src="https://img.youtube.com/vi/${i.id}/hqdefault.jpg" alt="${esc(v.title)}" loading="lazy">`:'';
     return `<div class="card pc" data-vid="${esc(v.id)}"><div class="im v">${th}</div><div class="bd"><span class="tag">${esc((CATS[v.cat]||{}).name||'Video')}</span><h4>${esc(v.title)}</h4><span class="go">▶ Xem video</span>${admin?`<div class="mini"><button data-vd="${esc(v.id)}">Xóa</button></div>`:''}</div></div>`}).join(''):'<p style="text-align:center;color:var(--mu);grid-column:1/-1">Video đang được cập nhật...</p>';
 }
 function viewVideo(id){const v=vids.find(x=>x.id===id);if(!v)return;const i=vidInfo(v.url);let p,extra='';
