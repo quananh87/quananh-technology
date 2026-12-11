@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QAPACK – Mô phỏng quy trình</title>
+<style>
+:root{color-scheme:dark;--nen:#111;--p1:#1b1b1b;--p2:#262626;--vang:#ffc107;--xanh:#43a047;--do:#e53935;--cam:#fb8c00;--xam:#e0e0e0;--mu:#8a8a8a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--nen);color:#fff;font:14px/1.5 "Segoe UI","Be Vietnam Pro",Arial,sans-serif}
+header{background:#000;border-bottom:3px solid var(--vang);padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:44px;height:44px;background:var(--vang);color:#000;font-weight:800;font-size:20px;display:grid;place-items:center;border-radius:4px}
+.brand b{font-size:24px;color:var(--vang)}.brand b i{font-style:normal;color:#fff}
+.brand small{display:block;color:#aaa;font-size:11px}
+header .r{margin-left:auto;text-align:right;font-size:12px;color:var(--vang)}
+.wrap{display:grid;grid-template-columns:230px 1fr;gap:16px;padding:16px;max-width:1240px;margin:auto}
+nav{display:flex;flex-direction:column;gap:6px}
+nav button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:6px;background:var(--p1);border:1px solid #333}
+nav button:focus-visible,.btn:focus-visible{outline:2px solid var(--vang);outline-offset:2px}
+nav button .n{width:26px;height:26px;border-radius:50%;background:#333;display:grid;place-items:center;font-weight:700;flex:none}
+nav button.on{border-color:var(--vang);background:#2a2410}nav button.on .n{background:var(--vang);color:#000}
+nav button.ok .n{background:var(--xanh);color:#fff}nav button[disabled]{opacity:.4;cursor:not-allowed}
+.guide{scroll-margin-top:84px;background:var(--p1);border-left:4px solid var(--vang);padding:10px 14px;margin-bottom:12px;color:var(--xam);border-radius:0 6px 6px 0}
+.win{background:var(--nen);border:1px solid #3a3a3a;border-radius:8px;overflow:hidden}
+.title{background:#000;padding:6px 12px;font-size:12px;color:#aaa;display:flex;gap:6px;align-items:center}
+.title i{width:10px;height:10px;border-radius:50%;background:#444;display:inline-block}
+.body{padding:16px}
+.btn{border:0;color:#fff;font:600 13px inherit;font-family:inherit;padding:9px 14px;border-radius:4px;cursor:pointer;background:#455a64}
+.btn.y{background:var(--vang);color:#000}.btn.g{background:#2e7d32}.btn.r{background:#d32f2f}.btn.o{background:#ef6c00}.btn.b{background:#1565c0}.btn.t{background:#00838f}.btn.d{background:#333}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+label{display:block;font-size:12px;color:var(--xam);margin:8px 0 3px}
+input,select{width:100%;background:#2b2b2b;color:#fff;border:1px solid #444;border-radius:4px;padding:8px;font:inherit}
+input:focus,select:focus{outline:2px solid var(--vang);border-color:var(--vang)}
+.dlg{max-width:440px;margin:6px auto;background:var(--p1);border:1px solid #444;border-radius:8px;padding:18px}
+.dlg h3{margin:0 0 6px;color:var(--vang)}.dlg p{color:#bbb;font-size:12px;margin:0 0 6px}
+.err{color:#ff7961;min-height:20px;font-size:12px;margin-top:8px}
+.ok{color:#81c784}.info{color:#4fc3f7}.mu{color:var(--mu);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+fieldset{border:1px solid #444;border-radius:6px;padding:8px 12px 12px;margin:0;min-width:0}
+legend{color:var(--vang);font-weight:700;padding:0 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cams canvas{width:100%;background:#000;border-radius:4px;display:block}
+.state{text-align:center;font-size:20px;font-weight:700;color:var(--vang);margin:4px 0}
+.chip{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700}
+.bar{background:#333;border-radius:4px;height:10px;overflow:hidden;margin-top:8px}.bar div{height:100%;width:0;background:var(--vang)}
+table{width:100%;border-collapse:collapse;font-size:13px}th{background:#262626;text-align:left;padding:6px 8px}td{padding:7px 8px;border-bottom:1px solid #2a2a2a}
+tr.sel td{background:#2a2410}
+pre{background:#0a0a0a;border:1px solid #333;border-radius:6px;padding:12px;overflow-x:auto;font:12px/1.6 Consolas,monospace;color:#cfd8dc;margin:8px 0}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;z-index:9;padding:16px}
+.mod{background:var(--p1);border:1px solid #555;border-radius:8px;padding:16px;max-width:560px;width:100%;max-height:85vh;overflow:auto}
+.mod h3{margin:0 0 8px;color:var(--vang)}
+.li{display:block;width:100%;text-align:left;background:#262626;border:1px solid #3a3a3a;color:#fff;padding:9px 12px;border-radius:4px;margin:6px 0;cursor:pointer;font:inherit}
+.li:hover,.li:focus-visible{border-color:var(--vang);outline:0}
+.sp{display:inline-block;width:14px;height:14px;border:2px solid #555;border-top-color:var(--vang);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto}nav button{flex:none}.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.sp{animation:none}}
+#autobar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#1a1500;border-bottom:1px solid #4a3b00;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#autobar select{width:auto}#cap{flex:1;min-width:220px;color:var(--vang);font-weight:600}
+body.auto .wrap,body.auto .ov{pointer-events:none}
+</style></head><body>
+<header><div class="logo">QA</div><div class="brand"><b>QA<i>PACK</i></b><small>Smart Packing Evidence System – bản mô phỏng quy trình</small></div><div class="r">Mỗi đơn hàng – Một bằng chứng đóng gói.<br>Dữ liệu trong bản này chỉ là giả lập</div></header>
+<div id="autobar"><button class="btn y" id="ab">▶ CHẠY TỰ ĐỘNG</button><button class="btn r" id="as" hidden>■ DỪNG</button><select id="spd" aria-label="Tốc độ"><option value="1.4">Chậm</option><option value="1" selected>Vừa</option><option value="0.6">Nhanh</option></select><span id="cap" aria-live="polite">Bấm CHẠY TỰ ĐỘNG để xem toàn bộ quy trình tự diễn ra, hoặc tự bấm từng bước bên dưới.</span></div>
+<div class="wrap"><nav id="nav" aria-label="Các bước"></nav><main id="main"></main></div>
+<script>
+const $=s=>document.querySelector(s);
+const S={step:0,done:[],admin:null,cam:[{hang:'Tapo (TP-Link)',ip:'',rtsp:'554',onvif:'80',user:'',pwd:'',link:'',ok:false},{hang:'Tapo (TP-Link)',ip:'',rtsp:'554',onvif:'80',user:'',pwd:'',link:'',ok:false}],saved:false,order:null,merged:false,exported:false};
+const STEPS=[['Tạo tài khoản ADMIN','Lần đầu mở QAPACK, phần mềm bắt buộc tạo ADMIN trước khi làm bất cứ việc gì khác.'],
+['Cấu hình camera','Vào CẤU HÌNH > BÀN & CAMERA. Mỗi bàn có 2 camera: tổng thể và mã QR. Dùng ONVIF để khỏi nhớ link RTSP.'],
+['Đóng hàng & quét thử','Quét mã vận đơn (hoặc bấm F1) để bắt đầu ghi, đóng xong bấm KẾT THÚC (F2).'],
+['Ghép video','Vào TRA CỨU VIDEO, chọn đơn rồi bấm GHÉP 2 VIDEO để gộp 2 góc quay vào một hình (chỉ ADMIN).'],
+['Xuất bằng chứng','Chọn đơn, bấm XUẤT BẰNG CHỨNG: tạo thư mục gồm video và file THONG_TIN.txt có mã SHA-256.']];
+let draws=[],raf=0,timers=[],booted=false;
+const HANG=['Tapo (TP-Link)','Hikvision / Hilook','Dahua / KBVision','Imou / Ezviz','Khác (dán link RTSP)'];
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>{const d=new Date();return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};
+const mmss=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+function modal(html){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="mod" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(o);try{o.firstChild.scrollIntoView({block:'center'})}catch(e){}o.close=()=>o.remove();o.onclick=e=>{if(e.target===o)o.close()};return o}
+function nav(){$('#nav').innerHTML=STEPS.map((s,i)=>{const unlocked=i===0||S.done.includes(i-1);return `<button data-i="${i}" class="${i===S.step?'on':''} ${S.done.includes(i)?'ok':''}" ${unlocked?'':'disabled'}><span class="n">${S.done.includes(i)?'✓':i+1}</span><span>${s[0]}</span></button>`}).join('');
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(+b.dataset.i))}
+function go(i){S.step=i;draws=[];timers.forEach(clearInterval);timers=[];nav();const v=[v1,v2,v3,v4,v5][i]();$('#main').innerHTML=`<div class="guide"><b>Bước ${i+1}/5 – ${STEPS[i][0]}.</b> ${STEPS[i][1]}</div>`+v.html;v.bind&&v.bind();if(booted){try{$('.guide').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}}
+function finish(i){if(!S.done.includes(i))S.done.push(i);nav()}
+function nextBtn(i,txt){return `<div class="row" style="justify-content:flex-end"><button class="btn y" id="nx" ${S.done.includes(i)?'':'disabled'}>${txt||'Sang bước tiếp theo'}</button></div>`}
+function wireNext(i){const b=$('#nx');if(b)b.onclick=()=>go(i+1)}
+// ---------- camera giả ----------
+function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function scene(c,kind,t,code,ban,staff,recOn){const w=c.width,h=c.height,x=c.getContext('2d');
+x.fillStyle='#232a31';x.fillRect(0,0,w,h);x.fillStyle='#3b3128';x.fillRect(0,h*.62,w,h*.38);
+if(kind===0){const bx=w*.35,by=h*.45;x.fillStyle='#b98b4f';x.fillRect(bx,by,w*.3,h*.28);x.fillStyle='#d9b27a';x.fillRect(bx,by,w*.3,h*.06);
+x.fillStyle='#e8e0cf';x.fillRect(bx+w*.12,by,w*.06,h*.28);
+const hx=bx+w*.15+Math.sin(t/500)*w*.14,hy=by-h*.08+Math.abs(Math.cos(t/700))*h*.12;x.fillStyle='#e0ac84';x.beginPath();x.arc(hx,hy,h*.07,0,7);x.fill();x.fillStyle='#37474f';x.fillRect(hx-h*.05,hy+h*.05,h*.1,h*.3)}
+else{const s=h*.5,qx=w/2-s/2+Math.sin(t/900)*4,qy=h*.3;x.fillStyle='#fff';x.fillRect(qx-6,qy-6,s+12,s+12);const g=9,u=s/g,r=hash(code||'x');x.fillStyle='#000';
+for(let i=0;i<g;i++)for(let j=0;j<g;j++){const f=(i<3&&j<3)||(i>5&&j<3)||(i<3&&j>5);if(f?(i%2===0||j%2===0)&&!(i===1&&j===1)&&!(i===7&&j===1)&&!(i===1&&j===7)||(i===1&&j===1)||(i===7&&j===1)||(i===1&&j===7):((r>>((i*g+j)%30))&1))x.fillRect(qx+i*u,qy+j*u,u,u)}}
+const seg=[['QAPACK','#ffc107'],[ban,'#fff'],[kind?'Mã QR':'Tổng thể','#fff'],[code?'MÃ: '+code:'MÃ: (chưa có)','#ffeb3b'],[now(),'#fff'],[staff,'#fff']];
+x.fillStyle='rgba(0,0,0,.65)';x.fillRect(0,0,w,18);x.font='bold 10px Arial';x.textBaseline='middle';let px=6;
+seg.forEach(([tx,col],i)=>{x.fillStyle=col;x.fillText(tx,px,9);px+=x.measureText(tx).width+8;if(i<5){x.fillStyle='#777';x.fillText('|',px-6,9)}});
+if(recOn&&Math.floor(t/500)%2===0){x.fillStyle='#e53935';x.beginPath();x.arc(w-12,h-12,5,0,7);x.fill()}}
+function loop(t){draws.forEach(f=>f(t));raf=requestAnimationFrame(loop)}
+cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+const win=(t,b)=>`<div class="win"><div class="title"><i></i><i></i><i></i>&nbsp;${t}</div><div class="body">${b}</div></div>`;
+// ---------- Bước 1 ----------
+function v1(){return{html:win('QAPACK – Smart Packing Evidence System',`<div class="dlg"><h3>TẠO TÀI KHOẢN ADMIN</h3><p>Chưa có tài khoản quản trị. ADMIN có toàn quyền: camera, máy quét, thư mục lưu, tra cứu / xóa / xuất video và tạo tài khoản USER cho nhân viên đóng hàng. Hãy nhớ mật khẩu này.</p>
+<label for="a1">Tên tài khoản</label><input id="a1" value="${S.admin?S.admin.ten:'admin'}" autocomplete="off">
+<label for="a2">Mật khẩu</label><input id="a2" type="password" autocomplete="off"><label for="a3">Nhập lại mật khẩu</label><input id="a3" type="password" autocomplete="off">
+<div class="err" id="e1" role="alert"></div><div class="row"><button class="btn y" id="mk">TẠO ADMIN</button><button class="btn d" id="fill">Điền mẫu nhanh</button></div></div>
+<div id="r1"></div>${nextBtn(0)}`),bind(){
+const show=()=>{if(S.admin)$('#r1').innerHTML=`<p class="ok" style="text-align:center">✔ Đã tạo ADMIN “${S.admin.ten}”. Từ nay mỗi lần mở phần mềm phải đăng nhập; sai 5 lần liên tiếp sẽ bị khóa 30 giây. Lần đầu, phần mềm tự chuyển sang tab CẤU HÌNH.</p>`;wireNext(0)};
+$('#fill').onclick=()=>{$('#a1').value='admin';$('#a2').value=$('#a3').value='qapack123'};
+$('#mk').onclick=()=>{const t=$('#a1').value.trim(),m=$('#a2').value;let e='';
+if(!/^[\w.\-]{3,24}$/.test(t))e='Tên tài khoản dài 3-24 ký tự, chỉ gồm chữ, số, dấu chấm, gạch ngang hoặc gạch dưới (không có khoảng trắng).';
+else if(m.length<4)e='Mật khẩu phải có ít nhất 4 ký tự.';else if(m!==$('#a3').value)e='Hai ô mật khẩu phải giống nhau.';
+$('#e1').textContent=e;if(e)return;S.admin={ten:t};finish(0);$('#nx').disabled=false;show()};show()}}}
+// ---------- Bước 2 ----------
+const FAKE=[{n:'Tapo C200',ip:'192.168.1.64',p:'2020'},{n:'Hikvision DS-2CD2143',ip:'192.168.1.108',p:'80'},{n:'Dahua IPC-HFW1230',ip:'192.168.1.120',p:'80'}];
+function v2(){const box=(k,tt)=>{const c=S.cam[k];return `<fieldset data-k="${k}"><legend>${tt}</legend>
+<label>Hãng camera</label><select data-f="hang">${HANG.map(h=>`<option ${h===c.hang?'selected':''}>${h}</option>`).join('')}</select>
+<label>Địa chỉ IP</label><input data-f="ip" value="${c.ip}"><div class="two"><div><label>Cổng RTSP</label><input data-f="rtsp" value="${c.rtsp}"></div><div><label>Cổng ONVIF</label><input data-f="onvif" value="${c.onvif}"></div></div>
+<label>Tài khoản</label><input data-f="user" value="${c.user}"><label>Mật khẩu</label><input data-f="pwd" type="password" value="${c.pwd}">
+<label>Hoặc dán link RTSP</label><input data-f="link" value="${c.link}">
+<div class="row"><button class="btn y" data-a="find">TÌM CAMERA ONVIF</button><button class="btn y" data-a="streams">LẤY LUỒNG HÌNH</button><button class="btn" data-a="test">KIỂM TRA KẾT NỐI</button></div>
+<div class="info" style="margin-top:8px;min-height:40px" id="kq${k}">${c.ok?'<span class="ok">✔ Kết nối tốt, đọc được hình.</span>':''}</div></fieldset>`};
+return{html:win('QAPACK – CẤU HÌNH > BÀN & CAMERA',`<div class="row" style="margin:0 0 10px"><span>Bàn 1 · tiền tố máy quét: để trống</span><button class="btn d" id="demo" style="margin-left:auto">Điền mẫu nhanh</button></div><div class="two">${box(0,'CAMERA TỔNG THỂ')}${box(1,'CAMERA MÃ QR (cận)')}</div>
+<div class="row" style="justify-content:center"><button class="btn g" id="sv" style="padding:12px 26px">LƯU & ÁP DỤNG</button></div><div class="err" id="e2" style="text-align:center"></div>${nextBtn(1)}`),bind(){
+const q=(k,s)=>document.querySelector(`fieldset[data-k="${k}"] ${s}`),kq=(k,h)=>$('#kq'+k).innerHTML=h;
+const read=k=>{document.querySelectorAll(`fieldset[data-k="${k}"] [data-f]`).forEach(e=>S.cam[k][e.dataset.f]=e.value)};
+document.querySelectorAll('[data-f]').forEach(e=>e.onchange=()=>read(+e.closest('fieldset').dataset.k));
+const setv=(k,f,v)=>{S.cam[k][f]=v;q(k,`[data-f="${f}"]`).value=v};
+const test=k=>{read(k);const c=S.cam[k];if(!c.link){kq(k,'<span style="color:#ff7961">Chưa có link RTSP. Hãy bấm LẤY LUỒNG HÌNH hoặc dán link.</span>');return}
+kq(k,'<span class="sp"></span>Đang kiểm tra kết nối...');setTimeout(()=>{c.ok=true;kq(k,'<span class="ok">✔ Kết nối tốt: đọc được hình 1920x1080, H.264, 25 FPS.</span>')},900)};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=+b.closest('fieldset').dataset.k,a=b.dataset.a;read(k);const c=S.cam[k];
+if(a==='test')test(k);
+if(a==='find'){kq(k,'<span class="sp"></span>Đang quét mạng LAN (khoảng 4 giây)...');setTimeout(()=>{kq(k,'Tìm thấy 3 thiết bị.');const m=modal(`<h3>Camera ONVIF tìm thấy</h3>${FAKE.map((f,i)=>`<button class="li" data-i="${i}"><b>${f.n}</b><br><span class="mu">${f.ip} · cổng ONVIF ${f.p}</span></button>`).join('')}<div class="row"><button class="btn d" id="cx">HỦY</button></div>`);
+m.querySelectorAll('.li').forEach(l=>l.onclick=()=>{const f=FAKE[+l.dataset.i];setv(k,'ip',f.ip);setv(k,'onvif',f.p);m.close();kq(k,`Đã điền IP ${f.ip} và cổng ONVIF ${f.p}. Nhập tài khoản / mật khẩu ONVIF rồi bấm LẤY LUỒNG HÌNH.`)});m.querySelector('#cx').onclick=m.close},1400)}
+if(a==='streams'){if(!c.ip||!c.user||!c.pwd){kq(k,'<span style="color:#ff7961">Cần nhập IP, tài khoản và mật khẩu ONVIF (nhiều hãng yêu cầu tạo tài khoản ONVIF riêng trong cài đặt camera).</span>');return}
+kq(k,'<span class="sp"></span>Đang đăng nhập camera...');setTimeout(()=>{kq(k,'Có 3 luồng hình.');const L=[['Chính (nét)','1920x1080','H.264','25','stream1'],['Phụ','1280x720','H.264','15','stream2'],['Phụ nhẹ','640x360','H.265','10','stream3']];
+const m=modal(`<h3>Chọn luồng hình</h3>${L.map((l,i)=>`<button class="li" data-i="${i}"><b>${l[0]}</b> – ${l[1]} · ${l[2]} · ${l[3]} FPS</button>`).join('')}<p class="mu">Camera đọc mã QR nên chọn luồng nét nhất (đầu danh sách). H.265 tốn CPU hơn.</p>`);
+m.querySelectorAll('.li').forEach(l=>l.onclick=()=>{setv(k,'link',`rtsp://${c.ip}:${c.rtsp}/${L[+l.dataset.i][4]}`);m.close();test(k)})},1200)}});
+$('#demo').onclick=()=>{[0,1].forEach(k=>{setv(k,'ip','192.168.1.'+(64+k*44));setv(k,'user','onvif_user');setv(k,'pwd','matkhau123')});$('#e2').textContent='Đã điền IP, tài khoản, mật khẩu mẫu. Bấm LẤY LUỒNG HÌNH ở từng camera.'};
+$('#sv').onclick=()=>{if(!(S.cam[0].ok&&S.cam[1].ok)){$('#e2').textContent='Cần kiểm tra kết nối thành công cả 2 camera trước khi lưu.';return}
+$('#e2').innerHTML='<span class="ok">✔ Đã lưu cấu hình. Mật khẩu camera được mã hóa, link RTSP lưu không kèm mật khẩu. Bàn 1 chuyển sang SẴN SÀNG.</span>';S.saved=true;finish(1);$('#nx').disabled=false};wireNext(1)}}}
+// ---------- Bước 3 ----------
+function v3(){let st=S.order?2:0,t0=0,ma=S.order?S.order.ma:'';return{html:win('QAPACK – ĐÓNG HÀNG',`<div class="state" id="st"></div><div style="text-align:center;margin-bottom:6px" id="ma"></div>
+<div class="cams"><canvas id="c0" width="480" height="270"></canvas><canvas id="c1" width="480" height="270"></canvas></div>
+<div class="two mu" style="text-align:center;margin:2px 0 8px"><span>CAMERA TỔNG THỂ</span><span>CAMERA MÃ QR</span></div>
+<div class="err" id="bao" style="text-align:center;color:var(--vang)"></div>
+<div style="max-width:420px;margin:auto"><input id="sc" style="font-size:18px;text-align:center" placeholder="Quét mã vận đơn rồi Enter (vd SPX123456789VN)" autocomplete="off"></div>
+<div class="row" style="justify-content:center"><button class="btn o" id="b1">BẮT ĐẦU (F1)</button><button class="btn r" id="b2">KẾT THÚC (F2)</button><button class="btn g" id="b3">TIẾP TỤC (F3)</button></div>
+<p class="mu" style="text-align:center">Video bắt đầu từ 3 giây trước lúc quét (ghi lùi). Dấu mã đơn, giờ, nhân viên được ghi thẳng vào hình.</p>${nextBtn(2)}`),bind(){
+const ui=()=>{const s=Math.floor((Date.now()-t0)/1000);$('#st').textContent=st===0?'SẴN SÀNG - QUÉT MÃ HOẶC BẤM BẮT ĐẦU':st===1?'● ĐANG GHI '+mmss(s):'ĐÃ XONG – '+mmss(S.order?S.order.dur:0);$('#st').style.color=st===1?'#ff5252':st===2?'#66bb6a':'';
+$('#ma').textContent=`BÀN 1${ma?'  |  '+ma:''}`;$('#b1').disabled=st!==0;$('#b2').disabled=st!==1;$('#b3').disabled=st!==2;$('#sc').disabled=st===1&&!!ma&&false};
+const start=m=>{if(m&&!/^[\w\-#]{4,40}$/.test(m)){$('#bao').textContent='Mã không hợp lệ (4-40 ký tự, không chứa khoảng trắng).';return}
+ma=m||'';t0=Date.now();st=1;$('#bao').textContent=m?'':'Đang ghi chưa có mã. Quét mã vận đơn để gắn mã vào video.';ui()};
+const end=()=>{if(st!==1)return;if(!ma){$('#bao').textContent='Chưa có mã vận đơn: hãy quét mã trước khi kết thúc.';return}
+const dur=Math.max(8,Math.floor((Date.now()-t0)/1000)+3);S.order={ma,ban:'Bàn 1',ngay:new Date().toISOString().slice(0,10),gio:now().slice(11),dur,mb:+(dur*1.9).toFixed(1),nv:S.admin?S.admin.ten:'admin'};st=2;$('#bao').textContent='';finish(2);$('#nx').disabled=false;ui()};
+$('#b1').onclick=()=>start('');$('#b2').onclick=end;$('#b3').onclick=()=>{st=0;ma='';S.order=null;$('#sc').value='';ui()};
+$('#sc').onkeydown=e=>{if(e.key!=='Enter')return;const m=e.target.value.trim();e.target.value='';if(!m)return;
+if(st===2){st=0;S.order=null}if(st===0)start(m);else if(!ma){ma=m;$('#bao').textContent='';ui()}else if(m===ma)$('#bao').textContent=`Đang ghi đúng mã ${ma}. Bấm KẾT THÚC (F2) khi đóng xong.`;else{end();st=0;S.order=null;start(m)}};
+document.onkeydown=e=>{if(S.step!==2)return;if(e.key==='F1'){e.preventDefault();if(st===0)start('')}if(e.key==='F2'){e.preventDefault();end()}if(e.key==='F3'){e.preventDefault();$('#b3').click()}};
+[0,1].forEach(k=>{const c=$('#c'+k);draws.push(t=>{if(st===0){const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.fillStyle='#777';x.font='bold 14px Arial';x.textAlign='center';x.fillText('SẴN SÀNG – CHƯA GHI',c.width/2,c.height/2);x.textAlign='left'}else scene(c,k,t,ma,'Bàn 1',S.admin?S.admin.ten:'admin',st===1)})});
+timers.push(setInterval(ui,500));ui();wireNext(2)}}}
+// ---------- Bước 4 ----------
+function rowHtml(o,extra){return `<tr class="sel"><td>${o.ngay}</td><td>${o.gio}</td><td>${o.ma}</td><td>${o.ban}</td><td>1</td><td>${mmss(o.dur)}</td><td>${o.mb} MB</td><td class="ok">${extra}</td></tr>`}
+function v4(){const o=S.order;return{html:win('QAPACK – TRA CỨU VIDEO',`<div class="row" style="margin:0 0 8px"><input style="max-width:260px" value="${o.ma}" aria-label="Mã vận đơn"><button class="btn y">TÌM</button><span class="mu">Ngày nhập dạng 2026-12-31. Để trống = đơn mới nhất.</span></div>
+<table><tr><th>Ngày</th><th>Giờ</th><th>Mã vận đơn</th><th>Bàn</th><th>Lần đóng</th><th>Thời lượng</th><th>Dung lượng</th><th>Tình trạng</th></tr>${rowHtml(o,'Hoàn tất')}</table>
+<div class="row"><button class="btn" data-v="0">MỞ CAM TỔNG THỂ</button><button class="btn" data-v="1">MỞ CAM MÃ QR</button><button class="btn t" id="vg" ${S.merged?'':'disabled'}>MỞ BẢN GHÉP</button><button class="btn b" id="gh">GHÉP 2 VIDEO</button></div>
+<div id="pg" style="margin-top:10px">${S.merged?`<span class="ok">Đã ghép xong: ${o.ma}_ghep.mp4</span>`:''}</div><div class="bar" id="br" style="${S.merged?'':'display:none'}"><div style="width:${S.merged?100:0}%"></div></div>
+<p class="mu">Nút GHÉP 2 VIDEO chỉ ADMIN mới thấy; tài khoản USER không có quyền này.</p>${nextBtn(3)}`),bind(){
+const view=(k,tt)=>{const m=modal(`<h3>${tt}</h3><canvas id="mc" width="${k===2?960:480}" height="270" style="width:100%;background:#000;border-radius:4px"></canvas><div class="row"><button class="btn d" id="cx">ĐÓNG</button></div>`);const c=m.querySelector('#mc');
+draws.push(t=>{if(!c.isConnected)return;if(k===2){const a=document.createElement('canvas');a.width=480;a.height=270;scene(a,0,t,o.ma,'Bàn 1',o.nv,false);const b=document.createElement('canvas');b.width=480;b.height=270;scene(b,1,t,o.ma,'Bàn 1',o.nv,false);const x=c.getContext('2d');x.drawImage(a,0,0);x.drawImage(b,480,0);x.fillStyle='#ffc107';x.fillRect(479,0,2,270)}else scene(c,k,t,o.ma,'Bàn 1',o.nv,false)});m.querySelector('#cx').onclick=m.close};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view(+b.dataset.v,b.textContent));$('#vg').onclick=()=>view(2,'Bản ghép 2 góc quay');
+$('#gh').onclick=()=>{if(S.merged&&!confirm('Bản ghép đã tồn tại. Ghép lại và ghi đè?'))return;S.merged=false;$('#vg').disabled=true;$('#nx').disabled=true;const br=$('#br');br.style.display='';let p=0;const iv=setInterval(()=>{p+=4+Math.random()*6;if(p>=100){p=100;clearInterval(iv);S.merged=true;finish(3);$('#nx').disabled=false;$('#vg').disabled=false;$('#pg').innerHTML=`<span class="ok">✔ Đã ghép xong: ${o.ma}_ghep.mp4</span>`}else $('#pg').textContent=`Đang ghép video... ${Math.floor(p)}%`;br.firstChild.style.width=p+'%'},180);timers.push(iv)};wireNext(3)}}}
+// ---------- Bước 5 ----------
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'(trình duyệt không hỗ trợ SHA-256)'}}
+function v5(){const o=S.order;return{html:win('QAPACK – TRA CỨU VIDEO > XUẤT BẰNG CHỨNG',`<table><tr><th>Ngày</th><th>Giờ</th><th>Mã vận đơn</th><th>Bàn</th><th>Thời lượng</th><th>Tình trạng</th></tr><tr class="sel"><td>${o.ngay}</td><td>${o.gio}</td><td>${o.ma}</td><td>${o.ban}</td><td>${mmss(o.dur)}</td><td class="ok">Hoàn tất</td></tr></table>
+<div class="row"><button class="btn y" id="xb">XUẤT BẰNG CHỨNG</button><button class="btn d" id="rs">Làm lại từ đầu</button></div><div id="kq5"></div>`),bind(){
+$('#rs').onclick=()=>{Object.assign(S,{step:0,done:[],admin:null,saved:false,order:null,merged:false,exported:false});S.cam.forEach(c=>Object.assign(c,{ip:'',user:'',pwd:'',link:'',ok:false}));go(0)};
+const out=async()=>{const f=[`${o.ma}_tongthe.mp4`,`${o.ma}_maqr.mp4`,`${o.ma}_ghep.mp4`];const h=await Promise.all(f.map(n=>sha(n+o.gio+o.dur)));
+$('#kq5').innerHTML=`<p class="ok">✔ Đã tạo thư mục bằng chứng. Gồm video và file THONG_TIN.txt (có mã SHA-256).</p><pre>📁 ${o.ma}_${o.ngay}/\n ├─ ${f[0]}\n ├─ ${f[1]}\n ├─ ${f[2]}\n └─ THONG_TIN.txt</pre><b>THONG_TIN.txt</b><pre>Mã vận đơn : ${o.ma}\nBàn        : ${o.ban}\nNhân viên  : ${o.nv}\nBắt đầu    : ${o.ngay} ${o.gio}\nThời lượng : ${mmss(o.dur)}\n\nSHA-256 (dấu vân tay bằng chứng, đổi 1 bit là khác hẳn):\n${f[0]}\n  ${h[0]}\n${f[1]}\n  ${h[1]}\n${f[2]}\n  ${h[2]}</pre><p class="mu">Giá trị SHA-256 ở đây là giả lập từ dữ liệu mẫu. Bản thật băm đúng nội dung từng file video. Nhật ký ghi lại “xuat_bang_chung” kèm tên tài khoản.</p><p style="text-align:center"><b>🎉 Hoàn tất quy trình: tạo ADMIN → cấu hình camera → quét thử → ghép video → xuất bằng chứng.</b></p>`;S.exported=true;finish(4)};
+$('#xb').onclick=out}}}
+// ---------- Chạy tự động ----------
+let tok=0;const cap=t=>$('#cap').textContent=t,SP=()=>+$('#spd').value;
+const sleep=ms=>new Promise((r,j)=>{const my=tok;setTimeout(()=>my===tok?r():j('x'),ms*SP())});
+async function hl(sel){let e=document.querySelector(sel);for(let i=0;i<25&&!e;i++){await sleep(100);e=document.querySelector(sel)}
+e.scrollIntoView({block:'center',behavior:'smooth'});e.style.outline='3px solid #ffc107';e.style.outlineOffset='2px';await sleep(700);return e}
+async function clk(sel,after=600){const e=await hl(sel);e.click();setTimeout(()=>{e.style.outline=''},300);await sleep(after)}
+async function typ(sel,txt){const e=await hl(sel);e.focus();e.value='';for(const ch of txt){e.value+=ch;await sleep(60)}e.style.outline=''}
+async function run(){const my=++tok;document.body.classList.add('auto');$('#ab').hidden=true;$('#as').hidden=false;
+document.querySelectorAll('.ov').forEach(o=>o.remove());
+Object.assign(S,{done:[],admin:null,saved:false,order:null,merged:false,exported:false});S.cam.forEach(c=>Object.assign(c,{ip:'',user:'',pwd:'',link:'',ok:false}));
+try{
+go(0);cap('Bước 1: lần đầu mở phần mềm, bắt buộc tạo tài khoản ADMIN.');await sleep(1800);
+await typ('#a1','admin');await typ('#a2','qapack123');await typ('#a3','qapack123');
+cap('Bấm TẠO ADMIN. Mật khẩu được băm (PBKDF2), không lưu dạng chữ.');await clk('#mk',2400);await clk('#nx',500);
+cap('Bước 2: vào CẤU HÌNH > BÀN & CAMERA. Điền sẵn tài khoản ONVIF của camera.');await sleep(1500);await clk('#demo',900);
+for(const k of [0,1]){const n=k?'mã QR':'tổng thể';
+cap(`Camera ${n}: bấm TÌM CAMERA ONVIF để quét mạng LAN.`);await clk(`fieldset[data-k="${k}"] [data-a="find"]`,2200);
+cap('Chọn camera trong danh sách, phần mềm tự điền IP và cổng ONVIF.');await clk('.ov .li',1000);
+cap(`Camera ${n}: bấm LẤY LUỒNG HÌNH, phần mềm đăng nhập camera và liệt kê các luồng.`);await clk(`fieldset[data-k="${k}"] [data-a="streams"]`,2000);
+cap('Chọn luồng Chính (nét). Phần mềm tự điền link RTSP rồi kiểm tra kết nối.');await clk('.ov .li',2400)}
+cap('Cả 2 camera đạt. Bấm LƯU & ÁP DỤNG.');await clk('#sv',2000);await clk('#nx',500);
+cap('Bước 3: nhân viên quét mã vận đơn bằng máy quét USB.');await sleep(1500);await typ('#sc','SPX260312345VN');
+cap('Máy quét gửi Enter: 2 camera bắt đầu ghi, mã đơn và giờ được đóng dấu thẳng vào hình.');
+$('#sc').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));await sleep(7500);
+cap('Đóng hàng xong. Bấm KẾT THÚC (F2).');await clk('#b2',2000);await clk('#nx',500);
+cap('Bước 4: ADMIN vào TRA CỨU VIDEO, mở xem từng camera của đơn.');await sleep(1500);await clk('[data-v="0"]',2600);await clk('.ov #cx',600);
+cap('Bấm GHÉP 2 VIDEO để gộp 2 góc quay vào một hình.');await clk('#gh',500);while(!S.merged)await sleep(300);await sleep(900);
+cap('Ghép xong. Mở bản ghép: tổng thể bên trái, mã QR bên phải.');await clk('#vg',3800);await clk('.ov #cx',600);await clk('#nx',500);
+cap('Bước 5: bấm XUẤT BẰNG CHỨNG để tạo thư mục gửi cho sàn hoặc khách.');await sleep(1500);await clk('#xb',1800);
+cap('Hoàn tất quy trình: tạo ADMIN, cấu hình camera, quét thử, ghép video, xuất bằng chứng.');
+}catch(e){if(e!=='x')throw e;cap('Đã dừng chế độ tự chạy. Anh có thể tự thao tác từng bước.')}
+finally{document.body.classList.remove('auto');$('#ab').hidden=false;$('#ab').textContent='▶ CHẠY LẠI TỰ ĐỘNG';$('#as').hidden=true}}
+$('#ab').onclick=run;$('#as').onclick=()=>{tok++;document.querySelectorAll('.ov').forEach(o=>o.remove())};
+nav();go(0);booted=true;
+</script><script>(function(){function h(){parent.postMessage({simH:Math.ceil(document.documentElement.getBoundingClientRect().height)},"*")}if(window.ResizeObserver){var o=new ResizeObserver(h);o.observe(document.documentElement);o.observe(document.body)}addEventListener("load",h);setTimeout(h,300)})();</script></body></html>

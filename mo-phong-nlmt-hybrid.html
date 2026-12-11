@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mô phỏng hệ NLMT Hybrid</title>
+<style>
+:root{--bg:#14120c;--card:#1f1b11;--tx:#f5efe0;--mut:#a89f87;--ac:#f5b301;--pv:#f5b301;--bat:#3ddc84;--grid:#4aa3ff;--load:#ff7a59;--ln:#3a3320;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#faf6ea;--card:#fff;--tx:#241f10;--mut:#6f664d;--ln:#e3d9b8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;padding:12px}
+h1{font-size:18px;margin:0 0 10px;color:var(--ac)}
+.wrap{max-width:1000px;margin:auto;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.clock{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ac);min-width:70px}
+button{background:var(--ac);color:#241f10;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer}
+button.g{background:transparent;color:var(--tx);border:1px solid var(--ln)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 16px}
+.ctl label{display:block;font-size:12px;color:var(--mut)}.ctl b{color:var(--tx)}
+.dr{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:6px;margin-top:6px;font-size:12px;color:var(--mut)}.dr button{padding:4px 8px}input.n,select{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:5px;width:100%}
+.svgbox{overflow-x:auto}svg{width:100%;min-width:560px;height:auto;display:block}
+.nd rect{fill:var(--card);stroke-width:2}.nd text{fill:var(--tx);text-anchor:middle}
+.nm{font-size:12px;fill:var(--mut)!important}.vl{font-size:15px;font-weight:700}.ic{font-size:22px}
+.fl{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:8 8;opacity:.12;animation:d .5s linear infinite}
+.fl.on{opacity:1}.fl.rv{animation-direction:reverse}
+@keyframes d{to{stroke-dashoffset:-16}}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kp div{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px}
+.kp span{font-size:11px;color:var(--mut);display:block}.kp b{font-size:17px}
+.bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--ln)}.bar i{display:block;height:100%;background:var(--bat)}
+canvas{width:100%;height:150px;display:block}
+.st{font-size:13px;color:var(--mut)}
+</style></head><body><div class="wrap">
+<h1>☀️ Mô phỏng hệ điện mặt trời Hybrid + pin lưu trữ</h1>
+
+<div class="card"><div class="top">
+<div class="clock" id="clk">06:00</div>
+<button id="pp">⏸ Tạm dừng</button><button class="g" id="rs">↺ Reset</button>
+<div style="flex:1;min-width:200px"><label class="st">Giờ trong ngày</label><input type="range" id="tm" min="0" max="24" step="0.05" value="6"></div>
+</div><div class="st" id="mode" style="margin-top:6px"></div></div>
+
+<div class="card svgbox"><svg viewBox="0 0 800 420" id="sv">
+<path id="p1" class="fl" stroke="var(--pv)" d="M135,150 H185"/>
+<path id="p2" class="fl" stroke="var(--pv)" d="M275,150 H355"/>
+<path id="p3" class="fl" stroke="var(--bat)" d="M400,190 V300"/>
+<path id="p4" class="fl" stroke="var(--load)" d="M430,190 V255 H600 V300"/>
+<path id="p5" class="fl" stroke="var(--grid)" d="M445,150 H525"/>
+<path id="p6" class="fl" stroke="var(--grid)" d="M615,150 H685"/>
+<g class="nd"><rect x="45" y="115" width="90" height="70" rx="10" stroke="var(--pv)"/><text class="ic" x="90" y="142">🔆</text><text class="nm" x="90" y="158">Tấm pin</text><text class="vl" id="vpv" x="90" y="177">0 kW</text></g>
+<g class="nd"><rect x="185" y="115" width="90" height="70" rx="10" stroke="var(--pv)"/><text class="ic" x="230" y="142">🔌</text><text class="nm" x="230" y="158">Combiner</text><text class="vl" id="vcb" x="230" y="177">0 V</text></g>
+<g class="nd"><rect x="355" y="110" width="90" height="80" rx="10" stroke="var(--ac)"/><text class="ic" x="400" y="138">⚡</text><text class="nm" x="400" y="156">Hybrid Inv</text><text class="vl" id="vin" x="400" y="178">0 kW</text></g>
+<g class="nd"><rect x="355" y="300" width="90" height="80" rx="10" stroke="var(--bat)"/><text class="ic" x="400" y="328">🔋</text><text class="nm" x="400" y="346">Pin lưu trữ</text><text class="vl" id="vba" x="400" y="368">50%</text></g>
+<g class="nd"><rect x="525" y="115" width="90" height="70" rx="10" stroke="var(--grid)"/><text class="ic" x="570" y="142">📟</text><text class="nm" x="570" y="158">Công tơ 2 chiều</text><text class="vl" id="vme" x="570" y="177">0 kW</text></g>
+<g class="nd"><rect x="685" y="115" width="90" height="70" rx="10" stroke="var(--grid)"/><text class="ic" x="730" y="142">🏭</text><text class="nm" x="730" y="158">Lưới điện</text><text class="vl" id="vgr" x="730" y="177">—</text></g>
+<g class="nd"><rect x="555" y="300" width="90" height="80" rx="10" stroke="var(--load)"/><text class="ic" x="600" y="328">🏠</text><text class="nm" x="600" y="346">Tải nhà</text><text class="vl" id="vld" x="600" y="368">0 kW</text></g>
+</svg></div>
+
+<div class="card"><div class="kp">
+<div><span>Công suất pin NL</span><b id="k1">0</b></div>
+<div><span>Tải tiêu thụ</span><b id="k2">0</b></div>
+<div><span>Pin sạc / xả</span><b id="k3">0</b></div>
+<div><span>Lưới mua / bán</span><b id="k4">0</b></div>
+<div><span>Sản lượng hôm nay</span><b id="k5">0</b></div>
+<div><span>Tiêu thụ hôm nay</span><b id="k6">0</b></div>
+<div><span>Mua lưới hôm nay</span><b id="k7">0</b></div>
+<div><span>Bán lưới hôm nay</span><b id="k8">0</b></div>
+<div><span>Tiền điện hôm nay</span><b id="k9">0</b></div>
+<div><span>Pin bị hạn chế hôm nay</span><b id="k10">0</b></div>
+</div>
+<div class="bar" style="margin-top:10px"><i id="sb" style="width:50%"></i></div>
+<div class="st" style="margin-top:4px">Dung lượng pin (SOC)</div></div>
+
+<div class="card"><canvas id="cv" width="900" height="300"></canvas>
+<div class="st">Biểu đồ 24h: <span style="color:var(--pv)">■ Pin NL</span> <span style="color:var(--load)">■ Tải</span> <span style="color:var(--bat)">■ SOC pin</span></div></div>
+
+<div class="card"><b style="color:var(--ac)">📊 Thống kê điện năng hàng ngày (kWh)</b>
+<div style="margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="nd" style="width:auto"><option value="7">7 ngày</option><option value="14">14 ngày</option><option value="30">30 ngày</option></select><button id="bt">⚡ Chạy nhanh thống kê</button><span class="st">Mỗi ngày mây ngẫu nhiên quanh mức đã chọn. Khi chạy thường, hết ngày sẽ tự thêm vào bảng.</span></div>
+<style>table{border-collapse:collapse;width:100%;font-size:12px;min-width:700px}td,th{padding:5px 6px;border-bottom:1px solid var(--ln);text-align:right}th{color:var(--mut);font-weight:600}td:first-child,th:first-child{text-align:left}</style>
+<div style="overflow-x:auto"><table><thead><tr><th>Ngày</th><th>Pin NL phát</th><th>Từ NL trực tiếp</th><th>Từ pin lưu trữ</th><th>Từ lưới (cấp tải)</th><th>Lưới sạc pin</th><th>Tổng tải</th><th>Tự cấp NL</th><th>Tiền điện (đ)</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="st" style="margin-top:6px">"Tự cấp NL" = (NL trực tiếp + pin lưu trữ xả) / tổng tải. Lưới sạc pin là điện mua từ lưới để sạc pin, không phải tải trực tiếp.</div></div>
+
+<div class="card"><b style="color:var(--ac)">1. Nhập thông tin hệ thống</b>
+<div class="ctl" style="margin-top:8px">
+<label>Số tấm pin<input class="n" type="number" id="np" value="18" min="1"></label>
+<label>Công suất mỗi tấm (W)<input class="n" type="number" id="pw" value="550"></label>
+<label>Công suất inverter (kW)<input class="n" type="number" id="inv" value="10" step="0.5"></label>
+<label>Dung lượng pin (kWh)<input class="n" type="number" id="cap" value="30"></label>
+<label>Xả sâu tối đa DoD (%)<input class="n" type="number" id="dod" value="90"></label>
+<label>Giá mua điện (đ/kWh)<input class="n" type="number" id="pm" value="2500"></label>
+<label>Giá bán lưới (đ/kWh)<input class="n" type="number" id="pb" value="0"></label>
+</div>
+<div style="margin-top:12px"><b>Thiết bị tải (kW mỗi cái, số lượng, giờ chạy từ → đến)</b>
+<div class="dr"><span>Tên</span><span>kW</span><span>SL</span><span>Từ (h)</span><span>Đến (h)</span><span></span></div>
+<div id="dv"></div>
+<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="g" id="ad">+ Thêm thiết bị</button><button id="run">▶ Chạy mô phỏng</button><span class="st" id="kwt"></span></div></div></div>
+<div class="card"><b style="color:var(--ac)">2. Điều kiện mô phỏng</b><div class="ctl" style="margin-top:8px">
+<label>Độ phủ mây / mưa <b id="a5"></b><input type="range" id="cl" min="0" max="100" step="5" value="10"></label>
+<label>Dự báo ngày mai<select id="fc"><option value="0">Nắng tốt</option><option value="1">Nhiều mây / mưa</option></select></label>
+<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="ze" checked> Chống bán lên lưới (Zero export)</label>
+<label>Chế độ<select id="md"><option value="s">Ưu tiên tự dùng</option><option value="w">Thông minh theo thời tiết</option></select></label>
+<label>Tốc độ mô phỏng <b id="a6"></b><input type="range" id="sp" min="1" max="20" step="1" value="4"></label>
+</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let t=6,run=true,E={pv:0,ld:0,im:0,ex:0},soc=0.5,hist=[],S={};
+const f1=v=>v.toFixed(1);
+function sim(dt){
+  const kwp=P.kwp,cap=P.cap,inv=P.inv,cl=clo!==null?clo:+$('cl').value/100;
+  const irr=t>6&&t<18?Math.pow(Math.sin(Math.PI*(t-6)/12),1.2):0;
+  let pv=Math.min(inv*1.3,kwp*irr*0.85*(1-0.8*cl));
+  const ld=load(t);
+  const w=$('md').value==='w'&&$('fc').value==='1';
+  const night=t>=23||t<5;
+  const maxP=Math.min(inv,cap/2);
+  let bat=0,mod='Pin ưu tiên cấp tải, dư thì bán lưới';
+  const net=pv-ld;
+  if(w&&night&&soc<0.9){bat=Math.min(maxP,(0.9-soc)*cap/Math.max(dt,0.001)); mod='🌧 Ngày mai ít nắng: sạc pin từ lưới giờ thấp điểm'}
+  else if(net>0){bat=Math.min(net,maxP,(1-soc)*cap/Math.max(dt,0.001))}
+  else{bat=-Math.min(-net,maxP,Math.max(0,soc-P.mn)*cap/Math.max(dt,0.001)); if(t>=17.5&&t<=22.5)mod='🌙 17:30–22:30 pin ưu tiên cấp tải'}
+  if(w&&!night&&net>0)mod='☀️ Solar sạc pin, không sạc lưới dư';
+  let grid=ld+bat-pv,cut=0;
+  if($('ze').checked&&grid<0){cut=-grid;pv-=cut;grid=0;mod='🚫 Chống bán lưới: inverter giảm công suất pin '+f1(cut)+' kW'}
+  E.cu=(E.cu||0)+cut*dt;
+  {const dr=Math.min(pv,ld),sb=bat>0?Math.min(bat,Math.max(0,pv-dr)):0,bd=bat<0?-bat:0,gl=Math.max(0,ld-dr-bd),gb=bat>0?Math.max(0,bat-sb):0;
+  E.dr=(E.dr||0)+dr*dt;E.bd=(E.bd||0)+bd*dt;E.gl=(E.gl||0)+gl*dt;E.gb=(E.gb||0)+gb*dt;}
+  soc=Math.min(1,Math.max(0,soc+bat*dt/cap));
+  const im=Math.max(0,grid),ex=Math.max(0,-grid);
+  E.pv+=pv*dt;E.ld+=ld*dt;E.im+=im*dt;E.ex+=ex*dt;
+  S={pv,ld,bat,grid,mod};
+}
+function setL(id,on,rev){const e=$(id);e.classList.toggle('on',on);e.classList.toggle('rv',!!rev)}
+function draw(){
+  const {pv,ld,bat,grid,mod}=S;if(pv===undefined)return;
+  const h=Math.floor(t),m=Math.floor((t-h)*60);$('clk').textContent=String(h%24).padStart(2,'0')+':'+String(m).padStart(2,'0');
+  $('vpv').textContent=f1(pv)+' kW';$('vcb').textContent=pv>0.05?Math.round(380+pv*8)+' V':'0 V';
+  $('vin').textContent=f1(pv+Math.max(0,-bat)+Math.max(0,grid>0&&bat>=0?0:0))+' kW';
+  $('vba').textContent=Math.round(soc*100)+'%';$('vld').textContent=f1(ld)+' kW';
+  $('vme').textContent=f1(Math.abs(grid))+' kW';$('vgr').textContent=grid>0.05?'Mua':grid<-0.05?'Bán':'—';
+  setL('p1',pv>0.05);setL('p2',pv>0.05);
+  setL('p3',Math.abs(bat)>0.05,bat<0);setL('p4',ld>0.05);
+  setL('p5',Math.abs(grid)>0.05,grid>0);setL('p6',Math.abs(grid)>0.05,grid>0);
+  $('k1').textContent=f1(pv)+' kW';$('k2').textContent=f1(ld)+' kW';
+  $('k3').textContent=(bat>=0?'Sạc ':'Xả ')+f1(Math.abs(bat))+' kW';
+  $('k4').textContent=(grid>=0?'Mua ':'Bán ')+f1(Math.abs(grid))+' kW';
+  $('k5').textContent=f1(E.pv)+' kWh';$('k6').textContent=f1(E.ld)+' kWh';
+  $('k7').textContent=f1(E.im)+' kWh';$('k9').textContent=Math.round(E.im*P.pm-E.ex*P.pb).toLocaleString('vi-VN')+' đ';$('k10').textContent=f1(E.cu||0)+' kWh';$('k8').textContent=f1(E.ex)+' kWh';
+  $('sb').style.width=soc*100+'%';renderDays();$('mode').textContent=mod;
+  $('tm').value=t;
+}
+function chart(){
+  const c=$('cv'),x=c.getContext('2d'),W=c.width,H=c.height,cs=getComputedStyle(document.documentElement);
+  x.clearRect(0,0,W,H);x.strokeStyle=cs.getPropertyValue('--ln');x.fillStyle=cs.getPropertyValue('--mut');x.font='18px sans-serif';
+  for(let i=0;i<=24;i+=6){const X=i/24*W;x.beginPath();x.moveTo(X,0);x.lineTo(X,H-20);x.stroke();x.fillText(i+'h',Math.min(X+3,W-30),H-4)}
+  const ser=[['pv','--pv',20],['ld','--load',20],['soc','--bat',1]];
+  ser.forEach(([k,col,mx])=>{x.strokeStyle=cs.getPropertyValue(col);x.lineWidth=3;x.beginPath();
+    hist.forEach((p,i)=>{const X=p.t/24*W,Y=(H-24)*(1-Math.min(1,p[k]/(k==='soc'?1:Math.max(10,P.kwp))));i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()});
+}
+let P={};
+function load(h){return P.dv.reduce((s,d)=>{const on=d.a<=d.b?(h>=d.a&&h<d.b):(h>=d.a||h<d.b);return s+(on?d.k*d.q:0)},0)}
+function row(n,k,q,a,b){return '<div class="dr"><input class="n" value="'+n+'"><input class="n" type="number" step="0.05" value="'+k+'"><input class="n" type="number" value="'+q+'"><input class="n" type="number" value="'+a+'"><input class="n" type="number" value="'+b+'"><button class="g" onclick="this.parentNode.remove()">✕</button></div>'}
+$('dv').innerHTML=[['Máy lạnh',1,2,18,23],['Tủ lạnh',0.15,1,0,24],['Đèn, quạt, TV',0.5,1,17,23],['Máy giặt, bơm',0.8,1,7,9]].map(a=>row(...a)).join('');
+$('ad').onclick=()=>$('dv').insertAdjacentHTML('beforeend',row('Thiết bị mới',0.5,1,8,17));
+function apply(){
+  const g=id=>+$(id).value||0;
+  P={kwp:g('np')*g('pw')/1000,cap:Math.max(1,g('cap')),inv:Math.max(1,g('inv')),mn:1-Math.min(100,Math.max(10,g('dod')))/100,pm:g('pm'),pb:g('pb'),dv:[...document.querySelectorAll('#dv .dr')].map(r=>{const i=r.querySelectorAll('input');return{k:+i[1].value||0,q:+i[2].value||0,a:+i[3].value||0,b:+i[4].value||0}})};
+  $('kwt').textContent='Tổng công suất pin: '+P.kwp.toFixed(2)+' kWp';
+}
+$('run').onclick=()=>{apply();days=[];dn=0;t=0;soc=0.5;E={pv:0,ld:0,im:0,ex:0};hist=[];run=true;$('pp').textContent='⏸ Tạm dừng'};
+apply();
+let days=[],dn=0,clo=null;
+const fx=v=>(v||0).toFixed(1);
+function rowT(l,e,b){const s=(e.dr||0)+(e.bd||0),ld=e.ld||0,pc=ld>0?Math.round(100*s/ld):0,mn=Math.round((e.im||0)*P.pm-(e.ex||0)*P.pb);
+ return '<tr'+(b?' style="font-weight:700;color:var(--ac)"':'')+'><td>'+l+'</td><td>'+fx(e.pv)+'</td><td>'+fx(e.dr)+'</td><td>'+fx(e.bd)+'</td><td>'+fx(e.gl)+'</td><td>'+fx(e.gb)+'</td><td>'+fx(ld)+'</td><td>'+pc+'%</td><td>'+mn.toLocaleString('vi-VN')+'</td></tr>'}
+function sumE(a){const o={};a.forEach(e=>['pv','ld','im','ex','dr','bd','gl','gb','cu'].forEach(k=>o[k]=(o[k]||0)+(e[k]||0)));return o}
+function renderDays(){let h=days.map(e=>rowT('Ngày '+e.n,e)).join('');h+=rowT('Hôm nay (đang chạy)',E);if(days.length)h+=rowT('Tổng '+days.length+' ngày',sumE(days),1);$('tb').innerHTML=h}
+function endDay(){days.push({...E,n:++dn});if(days.length>60)days.shift()}
+function batch(n){apply();days=[];dn=0;E={pv:0,ld:0,im:0,ex:0};soc=0.5;hist=[];const c0=+$('cl').value/100;
+ for(let d=0;d<n;d++){clo=Math.min(1,Math.max(0,c0+(Math.random()-0.5)*0.7));for(t=0;t<24;t+=0.05)sim(0.05);endDay();E={pv:0,ld:0,im:0,ex:0}}
+ clo=null;t=0;hist=[];run=true}
+$('bt').onclick=()=>batch(+$('nd').value);
+function labels(){$('a5').textContent=$('cl').value+'%';$('a6').textContent='x'+$('sp').value}
+document.querySelectorAll('input[type=range]').forEach(e=>e.addEventListener('input',labels));
+$('tm').addEventListener('input',e=>{t=+e.target.value;hist=[]});
+$('pp').onclick=()=>{run=!run;$('pp').textContent=run?'⏸ Tạm dừng':'▶ Chạy'};
+$('rs').onclick=()=>{t=0;soc=0.5;E={pv:0,ld:0,im:0,ex:0};hist=[]};
+labels();
+let last=performance.now();
+function loop(n){
+  const rt=(n-last)/1000;last=n;
+  if(run){const dt=Math.min(rt,0.1)*(+$('sp').value)*0.125;
+    t+=dt;if(t>=24){t-=24;endDay();E={pv:0,ld:0,im:0,ex:0};hist=[]}
+    sim(dt);hist.push({t,pv:S.pv,ld:S.ld,soc});if(hist.length>3000)hist.shift()}
+  else sim(0);
+  draw();chart();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script><script>(function(){function h(){parent.postMessage({simH:Math.ceil(document.documentElement.getBoundingClientRect().height)},"*")}if(window.ResizeObserver){var o=new ResizeObserver(h);o.observe(document.documentElement);o.observe(document.body)}addEventListener("load",h);setTimeout(h,300)})();</script></body></html>

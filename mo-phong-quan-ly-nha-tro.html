@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mô phỏng quản lý nhà trọ - QUAN ANH TECHNOLOGY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--panel:#121212;--line:#2a2a2a;--gold:#d4af37;--gold2:#f1d572;--text:#ece6d6;--mute:#8c8672;--ok:#6fbf73;--bad:#e5645a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 'Be Vietnam Pro',system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gold);padding-bottom:14px;margin-bottom:18px}
+.brand{font-weight:700;font-size:18px;color:var(--gold)}.brand small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;border-radius:4px;padding:9px 16px;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold)}
+button:hover{background:#1c1708}button.main{background:var(--gold);color:#000}button.main:hover{background:var(--gold2)}
+button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:16px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{text-align:left;border:1px solid var(--line);color:var(--text);padding:10px 12px;font-weight:400}
+.step b{display:block;color:var(--text)}.step span{font-size:13px;color:var(--mute)}
+.step.on{border-color:var(--gold);background:#1a1505}.step.on b{color:var(--gold2)}.step.done b::after{content:" ✓";color:var(--ok)}
+.app{border:1px solid var(--gold);border-radius:6px;background:#050505;min-height:440px;overflow:hidden}
+.bar{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap}
+.bar i{font-style:normal;font-size:13px;padding:3px 10px;border-radius:4px;color:var(--mute)}.bar i.on{background:var(--gold);color:#000}
+.scr{padding:18px}.scr h2{margin:0 0 12px;font-size:18px;color:var(--gold2)}
+.hint{margin:0 0 14px;color:var(--mute);font-size:14px;min-height:22px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+.in{background:#000;border:1px solid var(--line);border-radius:4px;padding:7px 10px;min-height:36px;font-size:14px}
+.in.cur{border-color:var(--gold)}.in.cur::after{content:"|";color:var(--gold);animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.b{background:var(--gold);color:#000;padding:8px 14px;border-radius:4px;font-weight:600;text-align:center;font-size:14px;transition:transform .15s}
+.b.press{transform:scale(.94);background:var(--gold2)}
+table{width:100%;border-collapse:collapse;border:1px solid var(--line);font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--gold);background:#0a0a0a}.r{text-align:right}
+.tag{padding:1px 9px;border-radius:99px;border:1px solid;font-size:12px}.ok{color:var(--ok)}.warn{color:var(--gold)}.bad{color:var(--bad)}
+.bill{border:1px solid var(--gold);padding:14px;max-width:480px;background:#0a0a0a}
+.row-in{animation:ri .4s}@keyframes ri{from{background:#2b2208}}
+.bars{display:flex;gap:14px;align-items:flex-end;height:150px;margin-top:10px}
+.bar-c{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%}
+.bar-c div{width:100%;background:var(--gold);transition:height .8s;height:0;border-radius:3px 3px 0 0}.bar-c.e div{background:#7a6a2a}
+.note{margin-top:12px;color:var(--mute);font-size:13px}
+.qr{display:grid;grid-template-columns:repeat(15,1fr);width:150px;height:150px;background:#fff;padding:8px;border-radius:4px}.qr i{background:#fff}.qr i.k{background:#000}
+.cam{position:relative;height:200px;background:linear-gradient(135deg,#0b0b0b,#1c1708);border:1px solid var(--gold);overflow:hidden;margin-top:12px}.cam::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(212,175,55,.5);animation:sc 3s linear infinite}@keyframes sc{from{top:0}to{top:100%}}.lv{position:absolute;top:8px;left:10px;font-size:12px;color:var(--bad)}.cl{position:absolute;bottom:8px;right:10px;font-size:12px;color:var(--gold2)}.cn{position:absolute;bottom:8px;left:10px;font-size:12px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div class="brand">QUAN ANH TECHNOLOGY<small>Mô phỏng phần mềm quản lý nhà trọ</small></div>
+  <div class="ctrl">
+   <button class="main" id="auto">Tự động chạy</button>
+   <button id="next">Bước tiếp</button>
+   <button id="reset">Làm lại</button>
+  </div>
+ </div>
+ <div class="layout">
+  <div class="steps" id="steps"></div>
+  <div class="app"><div class="bar" id="bar"></div><div class="scr" id="scr"></div></div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const M=['Phòng','Hợp đồng','Chốt điện nước','Hóa đơn','Thu tiền','Thu chi','Nhắc nợ','Khu trọ','Quản trị','Khóa cửa','Camera','Cổng'];
+const S=[
+{t:'Thêm phòng',d:'Tạo danh sách phòng',m:0,h:`<h2>Danh sách phòng</h2><div class="form"><div><label>Tên phòng</label><div class="in" id="f1"></div></div><div><label>Giá thuê (đ)</label><div class="in" id="f2"></div></div><div class="b" id="bt">Thêm phòng</div></div><table><tr><th>Phòng</th><th>Trạng thái</th><th class="r">Giá thuê</th></tr><tbody id="tb"></tbody></table>`,
+ o:async()=>{for(const[n,p]of[['P101','2.500.000'],['P102','2.800.000'],['P103','3.000.000']]){await ty('f1',n);await ty('f2',p);await ck('bt');$('tb').insertAdjacentHTML('beforeend',`<tr class="row-in"><td>${n}</td><td>Trống</td><td class="r">${p} đ</td></tr>`);clr('f1','f2');}}},
+{t:'Lập hợp đồng',d:'Khách, CCCD, biển số, hạn',m:1,h:`<h2>Cho thuê phòng P101 <span class="tag warn" id="st">Trống</span></h2><div class="form"><div><label>Họ tên</label><div class="in" id="a1"></div></div><div><label>SĐT</label><div class="in" id="a2"></div></div><div><label>Số CCCD</label><div class="in" id="a3"></div></div><div><label>Biển số xe</label><div class="in" id="a4"></div></div><div><label>Tiền cọc (đ)</label><div class="in" id="a5"></div></div><div><label>Hết hạn</label><div class="in" id="a6"></div></div></div><div class="b" id="bt" style="display:inline-block">Lưu hợp đồng</div><p class="note" id="nt"></p>`,
+ o:async()=>{for(const[i,v]of[['a1','Nguyễn Văn An'],['a2','0901 234 567'],['a3','079201012345'],['a4','59A1-123.45'],['a5','2.500.000'],['a6','01/12/2027']])await ty(i,v);await ck('bt');$('st').textContent='Đang ở';$('st').className='tag ok';$('nt').textContent='Đã lưu. Phòng chuyển sang Đang ở, hệ thống sẽ cảnh báo trước 30 ngày khi hết hạn.';}},
+{t:'Chốt điện nước',d:'Nhập số mới, tính tự động',m:2,h:`<h2>Chốt kỳ 12/2026</h2><table><tr><th>Phòng</th><th>Điện cũ</th><th>Điện mới</th><th>Nước cũ</th><th>Nước mới</th></tr><tr><td>P101</td><td>100</td><td><div class="in" id="e"></div></td><td>10</td><td><div class="in" id="w"></div></td></tr></table><p class="note">Đơn giá: điện 3.500 đ/số, nước 20.000 đ/m³, dịch vụ 100.000 đ/phòng.</p><div class="b" id="bt" style="display:inline-block;margin-top:8px">Tạo hóa đơn</div><p class="note" id="nt"></p>`,
+ o:async()=>{await ty('e','150');await ty('w','13');await ck('bt');$('nt').innerHTML='Điện 50 số = 175.000 đ · Nước 3 m³ = 60.000 đ · Hóa đơn đã được tạo.';}},
+{t:'Xem và in hóa đơn',d:'Tổng tiền từng khoản',m:3,h:`<h2>Hóa đơn phòng P101</h2><div class="bill"><p style="margin:0 0 8px" class="mute">Kỳ 12/2026 · Nguyễn Văn An</p><table id="bl"></table></div><div class="b" id="bt" style="display:inline-block;margin-top:12px">In hóa đơn</div>`,
+ o:async()=>{for(const[a,b,c]of[['Tiền phòng','2.500.000'],['Điện (50 số × 3.500)','175.000'],['Nước (3 m³ × 20.000)','60.000'],['Dịch vụ','100.000'],['<b>Tổng cộng</b>','<b>2.835.000 đ</b>']]){$('bl').insertAdjacentHTML('beforeend',`<tr class="row-in"><td>${a}</td><td class="r">${b}</td></tr>`);await sleep(550);}await ck('bt');}},
+{t:'Thu tiền',d:'Thu từng phần, theo dõi nợ',m:4,h:`<h2>Thu tiền phòng P101</h2><p>Tổng: 2.835.000 đ · Trạng thái: <span class="tag bad" id="st">Chưa thu</span></p><p id="rm" class="mute">Còn lại: 2.835.000 đ</p><div class="form"><div><label>Số tiền thu (đ)</label><div class="in" id="p"></div></div><div class="b" id="bt">Ghi nhận thu tiền</div></div><p class="note" id="nt"></p>`,
+ o:async()=>{await ty('p','1.000.000');await ck('bt');$('st').textContent='Thu một phần';$('st').className='tag warn';$('rm').textContent='Còn lại: 1.835.000 đ';clr('p');await sleep(500);await ty('p','1.835.000');await ck('bt');$('st').textContent='Đã thu';$('st').className='tag ok';$('rm').textContent='Còn lại: 0 đ';$('nt').textContent='Công nợ phòng P101 đã hết.';}},
+{t:'Báo cáo thu chi',d:'Thu, chi, lãi theo tháng',m:5,h:`<h2>Báo cáo tháng 12/2026</h2><div class="form"><div><label>Khoản chi</label><div class="in" id="n"></div></div><div><label>Số tiền (đ)</label><div class="in" id="m"></div></div><div class="b" id="bt">Lưu khoản chi</div></div><div class="bars"><div class="bar-c"><span>2.835.000</span><div id="b1"></div><span class="mute">Thu</span></div><div class="bar-c e"><span id="v2">0</span><div id="b2"></div><span class="mute">Chi</span></div><div class="bar-c"><span id="v3">2.835.000</span><div id="b3"></div><span class="mute">Lãi</span></div></div>`,
+ o:async()=>{$('b1').style.height='100%';$('b3').style.height='100%';await ty('n','Sửa máy bơm nước');await ty('m','400.000');await ck('bt');$('b2').style.height='14%';$('v2').textContent='400.000';$('v3').textContent='2.435.000';$('b3').style.height='86%';}},
+{t:'QR và gửi Zalo',d:'Khách quét QR, nhận hóa đơn',m:3,h:`<h2>Gửi hóa đơn P101</h2><div style="display:flex;gap:18px;flex-wrap:wrap"><div><p class="note" style="margin:0 0 6px">Còn lại: 1.835.000 đ</p><div class="qr" id="qr" style="visibility:hidden"></div><p class="note">Mã QR (minh họa)</p></div><div style="flex:1;min-width:220px"><label>Tin nhắn gửi khách</label><div class="in" id="msg" style="min-height:90px"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><div class="b" id="b1">Sao chép tin nhắn</div><div class="b" id="b2">Mở Zalo của khách</div></div><p class="note" id="nt"></p></div></div>`,
+ o:async()=>{await sleep(400);$('qr').innerHTML=qr();$('qr').style.visibility='visible';await sleep(900);await ty('msg','Chào An, hóa đơn phòng P101 kỳ 12/2026 còn 1.835.000 đ. Xem và quét QR: nhatro.example/p/1-9f3a',22);await ck('b1');$('b1').textContent='Đã sao chép';await ck('b2');$('nt').textContent='Mở khung chat Zalo của khách, dán tin nhắn rồi gửi.';}},
+{t:'Nhắc nợ',d:'Danh sách phòng còn nợ',m:6,h:`<h2>Nhắc thu tiền</h2><p class="hint">Phòng quá hạn xếp đầu. Bấm sao chép rồi mở Zalo.</p><table><tr><th>Phòng</th><th>Khách</th><th class="r">Còn lại</th><th>Trạng thái</th><th></th></tr><tbody id="tb"></tbody></table><p class="note" id="nt"></p>`,
+ o:async()=>{for(const[r,k,v,c,l]of[['P102','Trần Thị Bình','2.800.000 đ','bad','Quá hạn'],['P103','Lê Văn Cường','3.100.000 đ','warn','Chưa thu'],['P104','Phạm Thị Dung','1.200.000 đ','warn','Thu một phần']]){$('tb').insertAdjacentHTML('beforeend',`<tr class="row-in"><td>${r}</td><td>${k}</td><td class="r">${v}</td><td class="${c}">${l}</td><td><span class="b" style="padding:3px 10px;display:inline-block" id="c${r}">Sao chép</span></td></tr>`);await sleep(600);}await ck('cP102');$('cP102').textContent='Đã sao chép';$('nt').textContent='Tin nhắn nhắc nợ phòng P102 đã sẵn sàng, mở Zalo và dán để gửi.';}},
+{t:'Nhiều khu trọ',d:'Lợi nhuận từng khu',m:7,h:`<h2>Khu trọ và lợi nhuận tháng 12/2026</h2><div class="form"><div><label>Thêm khu trọ mới</label><div class="in" id="k"></div></div><div class="b" id="bt">Thêm khu trọ</div></div><table><tr><th>Khu</th><th class="r">Thu</th><th class="r">Chi</th><th class="r">Lợi nhuận</th></tr><tbody id="tb"><tr><td>Khu A</td><td class="r">2.835.000 đ</td><td class="r">400.000 đ</td><td class="r ok">2.435.000 đ</td></tr></tbody></table>`,
+ o:async()=>{await ty('k','Khu B');await ck('bt');$('tb').insertAdjacentHTML('beforeend','<tr class="row-in"><td>Khu B</td><td class="r">5.200.000 đ</td><td class="r">1.100.000 đ</td><td class="r ok">4.100.000 đ</td></tr>');await sleep(700);$('tb').insertAdjacentHTML('beforeend','<tr class="row-in"><td><b>Tổng</b></td><td class="r"><b>8.035.000 đ</b></td><td class="r"><b>1.500.000 đ</b></td><td class="r ok"><b>6.535.000 đ</b></td></tr>');}},
+{t:'Phân quyền nhân viên',d:'Chủ trọ và nhân viên',m:8,h:`<h2>Tài khoản nhân viên</h2><div class="form"><div><label>Tên đăng nhập</label><div class="in" id="u"></div></div><div><label>Mật khẩu</label><div class="in" id="p"></div></div><div class="b" id="bt">Thêm nhân viên</div></div><table><tr><th>Tài khoản</th><th>Quyền</th></tr><tbody id="tb"><tr><td>chutro</td><td>Chủ trọ</td></tr></tbody></table><div id="who" style="margin-top:14px"></div>`,
+ o:async()=>{await ty('u','nhanvien1');await ty('p','••••••••');await ck('bt');$('tb').insertAdjacentHTML('beforeend','<tr class="row-in"><td>nhanvien1</td><td>Nhân viên</td></tr>');await sleep(900);$('who').innerHTML='<table><tr><th>Chức năng</th><th>Chủ trọ</th><th>Nhân viên</th></tr>'+[['Chốt điện nước, thu tiền',1],['Nhắc nợ',1],['Thu chi và lợi nhuận',0],['Cài đặt, quản trị, sao lưu',0]].map(([f,v])=>`<tr class="row-in"><td>${f}</td><td class="ok">Có</td><td class="${v?'ok':'bad'}">${v?'Có':'Không'}</td></tr>`).join('')+'</table>';}},
+{t:'Sao lưu dữ liệu',d:'Tự động mỗi ngày',m:8,h:`<h2>Sao lưu dữ liệu</h2><div class="b" id="bt" style="display:inline-block">Tải bản sao lưu về máy</div><div style="height:8px;background:#1a1a1a;margin:14px 0;border-radius:4px"><div id="pg" style="height:100%;width:0;background:var(--gold);transition:width 1.2s;border-radius:4px"></div></div><p class="hint" id="nt"></p><table><tr><th>Bản sao lưu tự động</th><th>Trạng thái</th></tr><tbody id="tb"></tbody></table>`,
+ o:async()=>{await ck('bt');$('nt').textContent='Đang sao lưu...';$('pg').style.width='100%';await sleep(1300);$('nt').textContent='Đã tạo bản sao lưu và tải về máy.';for(const d of['2026-12-07','2026-12-06','2026-12-05']){$('tb').insertAdjacentHTML('beforeend',`<tr class="row-in"><td>auto-${d}.db</td><td class="ok">Hoàn tất</td></tr>`);await sleep(500);}$('tb').insertAdjacentHTML('beforeend','<tr><td colspan="2" class="mute">Tự giữ 14 ngày gần nhất.</td></tr>');}},
+{t:'Khóa TTLock và mã PIN',d:'Đồng bộ khóa, tự cấp mã cho khách',m:9,h:`<h2>Khóa cửa TTLock</h2><div class="b" id="bt" style="display:inline-block">Đồng bộ danh sách khóa</div><table style="margin-top:12px"><tr><th>Khóa</th><th>Pin</th><th>Gán cho phòng</th></tr><tbody id="tb"></tbody></table><div id="pin" style="margin-top:14px"></div>`,
+ o:async()=>{await ck('bt');for(const[n,p,r]of[['Cửa P101','88%','P101'],['Cửa P102','64%','P102']]){$('tb').insertAdjacentHTML('beforeend',`<tr class="row-in"><td>${n}</td><td>${p}</td><td id="r${r}" class="mute">Chưa gán</td></tr>`);await sleep(600);}await sleep(500);for(const r of['P101','P102']){$('r'+r).textContent=r;$('r'+r).className='ok';$('r'+r).parentNode.className='row-in';await sleep(500);}await sleep(600);$('pin').innerHTML='<div class="card big row-in"><b>Lập hợp đồng phòng P101: Nguyễn Văn An</b><br>Mã PIN cấp tự động: <span class="num">482916</span><br><span class="mute">Hiệu lực đến 01/12/2027 · Mã minh họa</span></div>';}},
+{t:'Mở khóa từ xa',d:'Nhật ký, thu hồi mã khi trả phòng',m:9,h:`<h2>Phòng P101 · Cửa P101</h2><div class="b" id="bt" style="display:inline-block">Mở khóa từ xa</div> <div class="b" id="bt2" style="display:inline-block;background:transparent;color:var(--gold);border:1px solid var(--gold)">Trả phòng</div><p class="hint" id="nt" style="margin-top:12px"></p><table><tr><th>Giờ</th><th>Người</th><th>Việc</th><th>Kết quả</th></tr><tbody id="tb"></tbody></table>`,
+ o:async()=>{const add=(g,v,x)=>$('tb').insertAdjacentHTML('afterbegin',`<tr class="row-in"><td>${g}</td><td>${v}</td><td>${x}</td><td class="ok">OK</td></tr>`);await ck('bt');$('nt').textContent='Đã gửi lệnh mở Cửa P101.';add('08:15','chutro','Mở khóa từ xa');await sleep(1500);await ck('bt2');$('nt').textContent='Đã trả phòng, mã PIN của khách bị xóa khỏi khóa.';add('08:16','chutro','Xóa mã PIN');}},
+{t:'Camera giám sát',d:'Dahua, Hikvision, Imou, EZVIZ',m:10,h:`<h2>Camera giám sát</h2><div class="form"><div><label>Tên camera</label><div class="in" id="n"></div></div><div><label>IP camera</label><div class="in" id="ip"></div></div><div class="b" id="bt">Thêm camera</div></div><table><tr><th>Camera</th><th>Hãng</th><th>Địa chỉ RTSP</th><th></th></tr><tbody id="tb"></tbody></table><div id="vw"></div>`,
+ o:async()=>{await ty('n','Cổng chính');await ty('ip','192.168.1.20');await ck('bt');const row=(n,h,u,i)=>$('tb').insertAdjacentHTML('beforeend',`<tr class="row-in"><td>${n}</td><td>${h}</td><td class="mute" style="word-break:break-all">${u}</td><td><span class="b" id="v${i}" style="padding:3px 10px;display:inline-block">Xem</span></td></tr>`);row('Cổng chính','Dahua','rtsp://admin:****@192.168.1.20:554/cam/realmonitor?channel=1&subtype=1',0);await sleep(500);row('Hành lang T1','Hikvision','rtsp://admin:****@192.168.1.21:554/Streaming/Channels/102',1);await sleep(500);row('Bãi xe','Imou','rtsp://admin:****@192.168.1.22:554/cam/realmonitor?channel=1&subtype=1',2);await sleep(500);row('Cầu thang','EZVIZ','rtsp://admin:****@192.168.1.23:554/Streaming/Channels/102',3);await sleep(800);await ck('v0');$('vw').innerHTML='<div class="cam row-in"><span class="lv">● TRỰC TIẾP</span><span class="cn">Cổng chính · hình minh họa</span><span class="cl" id="clk"></span></div>';const k=tok;for(let i=0;i<8&&k===tok;i++){const e=$('clk');if(!e)break;e.textContent=new Date().toLocaleTimeString('vi-VN');await sleep(1000);}}},
+{t:'Cảnh báo cổng mở',d:'Quên đóng cổng 5 đến 10 phút',m:11,h:`<h2>Cảnh báo cổng mở</h2><p class="hint">Mốc cảnh báo: 5 phút (cài được từ 5 đến 10). Thời gian được tua nhanh trong mô phỏng.</p><div class="card big" style="max-width:420px"><b>Cổng chính</b> <span class="tag ok" id="st">Đã đóng</span><div class="num" id="tm">0 phút</div><div style="height:8px;background:#1a1a1a;border-radius:4px;margin-top:8px"><div id="pg" style="height:100%;width:0;background:var(--bad);border-radius:4px;transition:width .4s"></div></div></div><div id="bn" style="display:none;margin-top:14px;background:#7a1010;color:#fff;padding:12px;border:1px solid var(--gold)"></div><table style="margin-top:14px"><tr><th>Giờ</th><th>Cảnh báo</th><th>Kênh</th></tr><tbody id="tb"></tbody></table>`,
+ o:async()=>{const k=tok,add=(g,m,c)=>{$('tb').insertAdjacentHTML('afterbegin',`<tr class="row-in"><td>${g}</td><td>${m}</td><td>${c}</td></tr>`);$('bn').style.display='block';$('bn').textContent=m};await sleep(900);$('st').textContent='Đang mở';$('st').className='tag bad';for(let m=1;m<=10&&k===tok;m++){await sleep(450);$('tm').textContent=m+' phút';$('pg').style.width=(m*10)+'%';if(m===5)add('08:05','Cổng chính đang mở đã 5 phút. Hãy kiểm tra.','Thanh đỏ + Telegram');if(m===10)add('08:10','Cổng chính đang mở đã 10 phút. Hãy kiểm tra.','Thanh đỏ + Telegram');}if(k!==tok)return;await sleep(900);$('st').textContent='Đã đóng';$('st').className='tag ok';$('pg').style.width='0';add('08:11','Cổng chính đã đóng lại.','Thanh đỏ + Telegram');}}
+];
+function qr(){let h='';for(let y=0;y<15;y++)for(let x=0;x<15;x++){const f=(x<5&&y<5)||(x>9&&y<5)||(x<5&&y>9);const a=x%10,b=y%10;const on=f?(a===0||a===4||b===0||b===4||(a===2&&b===2)):(x*7+y*13+x*y)%3===0;h+=`<i class="${on?'k':''}"></i>`}return h}
+let cur=-1,tok=0,autoOn=false;
+function clr(...ids){ids.forEach(i=>$(i).textContent='')}
+async function ty(id,txt,sp=55){const e=$(id),k=tok;e.classList.add('cur');e.textContent='';for(const c of txt){if(k!==tok)return;e.textContent+=c;await sleep(sp)}e.classList.remove('cur');await sleep(250)}
+async function ck(id){const e=$(id);if(!e)return;e.classList.add('press');await sleep(350);e.classList.remove('press');await sleep(250)}
+function draw(){
+ $('steps').innerHTML=S.map((s,i)=>`<button class="step ${i===cur?'on':''} ${i<cur?'done':''}" data-i="${i}"><b>Bước ${i+1}: ${s.t}</b><span>${s.d}</span></button>`).join('');
+ $('bar').innerHTML=M.map((m,i)=>`<i class="${cur>=0&&S[cur].m===i?'on':''}">${m}</i>`).join('');
+}
+async function go(i){
+ if(i<0||i>=S.length)return;
+ const k=++tok;cur=i;draw();
+ $('scr').innerHTML=S[i].h;
+ try{await S[i].o()}catch(e){}
+ return k===tok;
+}
+async function loop(){
+ while(autoOn){
+  const n=cur+1>=S.length?0:cur+1;
+  const ok=await go(n);
+  if(!autoOn||!ok)return;
+  await sleep(1800);
+  if(cur===S.length-1){autoOn=false;setA();return}
+ }
+}
+function setA(){$('auto').textContent=autoOn?'Tạm dừng':'Tự động chạy'}
+$('auto').onclick=()=>{autoOn=!autoOn;setA();if(autoOn){if(cur===S.length-1)cur=-1;loop()}else tok++};
+$('next').onclick=()=>{autoOn=false;setA();go(cur+1>=S.length?0:cur+1)};
+$('reset').onclick=()=>{autoOn=false;setA();tok++;cur=-1;draw();$('scr').innerHTML='<p class="hint">Bấm Tự động chạy để xem toàn bộ quy trình, hoặc chọn từng bước ở bên trái.</p>'};
+$('steps').onclick=e=>{const b=e.target.closest('.step');if(b){autoOn=false;setA();go(+b.dataset.i)}};
+$('reset').click();
+</script>
+<script>(function(){function h(){var w=document.querySelector('.wrap');if(!w)return;parent.postMessage({simH:Math.ceil(w.getBoundingClientRect().height)},'*')}
+if('ResizeObserver' in window)new ResizeObserver(h).observe(document.querySelector('.wrap'));addEventListener('load',h);setTimeout(h,300);setInterval(h,1500)})();</script>
+</body>
+</html>

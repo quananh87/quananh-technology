@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bố trí pin mái nhà</title>
+<style>
+:root{--bg:#f6f5f1;--fg:#1d1d1b;--mut:#6a6860;--line:#d6d3c9;--card:#fff;--acc:#b8650a;--roof:#e4e0d4;--pan:#1f4e8c;--pan2:#8fb2e0;--wall:#c9c4b4;--hat:#a39d8c;--x:#c0392b}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b19;--fg:#ecebe5;--mut:#9d9b92;--line:#3a3935;--card:#242422;--acc:#f0a54a;--roof:#34332f;--pan:#3d77c4;--pan2:#b9d1f3;--wall:#46443d;--hat:#6e6a5e;--x:#ef6b5b}}
+:root[data-theme="dark"]{--bg:#1b1b19;--fg:#ecebe5;--mut:#9d9b92;--line:#3a3935;--card:#242422;--acc:#f0a54a;--roof:#34332f;--pan:#3d77c4;--pan2:#b9d1f3;--wall:#46443d;--hat:#6e6a5e;--x:#ef6b5b}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:20px;margin:0 0 2px;font-weight:600}
+.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+.cust{margin-bottom:12px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.sum b{display:block;font-size:20px;font-weight:600;color:var(--acc)}
+.sum span{font-size:11px;color:var(--mut)}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button,.zoom button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:7px 16px;border-radius:8px;cursor:pointer}
+.tabs button[aria-selected="true"],.tabs button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
+[hidden]{display:none!important}
+#c2,#cf{display:block;width:100%}
+#c2.mv{touch-action:none;cursor:grab}
+#c2.mv.dg{cursor:grabbing}
+.modes{margin:8px 0 0}
+#v3{width:100%;height:380px;touch-action:none}
+#v3 canvas{display:block}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+.zoom button{padding:4px 12px;font-size:18px}
+.hint{font-size:12px;color:var(--mut);margin:6px 2px 14px}
+h2{font-size:15px;margin:18px 0 8px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+label{font-size:12px;color:var(--mut);display:block}
+input,select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:grid;grid-template-columns:1.5fr repeat(4,.8fr) auto;gap:6px;align-items:end;margin-bottom:6px}
+.row .pv{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut);padding-bottom:8px}
+.row .pv input{width:auto}
+.row .dr{grid-column:span 4}
+#info{white-space:pre-line}
+.add{font:inherit;border:1px dashed var(--line);background:none;color:var(--fg);padding:7px 12px;border-radius:8px;cursor:pointer;margin-top:4px}
+@media(max-width:520px){.sum{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr 1fr 1fr 1fr}.row .nm{grid-column:1/-1}.row .pv{grid-column:1/-1;padding-bottom:0}.row .dr{grid-column:span 3}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="ttl">Bố trí pin mái nhà</h1>
+<p class="sub">Đơn vị mét. Nhập tên khách hàng, chỉnh Rộng × Dài của mái theo thực tế, bản vẽ tự tính lại.</p>
+<div class="cust"><label for="cn">Tên khách hàng</label><input id="cn" type="text" value="" placeholder="Nhập tên khách hàng" autocomplete="off"></div>
+<div class="sum" id="sum"></div>
+<div class="tabs" role="tablist"><button role="tab" id="t2" aria-selected="true">Mặt bằng 2D</button><button role="tab" id="t3" aria-selected="false">Phối cảnh 3D</button><button role="tab" id="tf" aria-selected="false">Khung thép</button></div>
+<div class="stage">
+<canvas id="c2"></canvas>
+<canvas id="cf" hidden></canvas>
+<div id="v3" hidden></div>
+<div class="zoom" id="zm" hidden><button id="zi" aria-label="Phóng to">+</button><button id="zo" aria-label="Thu nhỏ">−</button></div>
+</div>
+<div class="tabs modes" id="modes"><button id="mpan" aria-pressed="true">Bỏ / đặt tấm pin</button><button id="mmove" aria-pressed="false">Dời khối mái</button></div>
+<p class="hint" id="hint">Bấm vào tấm pin trên bản vẽ để bỏ hoặc đặt lại tấm đó.</p>
+<h2>Tấm pin</h2>
+<div class="grid">
+<div><label for="L">Dài (m)</label><input id="L" type="number" step="0.001" value="2.383"></div>
+<div><label for="W">Rộng (m)</label><input id="W" type="number" step="0.001" value="1.13"></div>
+<div><label for="wp">Công suất (Wp)</label><input id="wp" type="number" step="5" value="620"></div>
+<div><label for="m">Chừa mép (m)</label><input id="m" type="number" step="0.05" value="0.3"></div>
+<div><label for="g">Khe giữa tấm (m)</label><input id="g" type="number" step="0.01" value="0"></div>
+<div><label for="ori">Cách đặt</label><select id="ori"><option value="auto">Tự chọn nhiều tấm nhất</option><option value="p">Đặt dọc</option><option value="l">Đặt ngang</option></select></div>
+<div><label for="north">Phía trên bản vẽ là hướng</label><select id="north"><option value="0">Bắc</option><option value="45">Đông Bắc</option><option value="90">Đông</option><option value="135">Đông Nam</option><option value="180">Nam</option><option value="225">Tây Nam</option><option value="270">Tây</option><option value="315">Tây Bắc</option></select></div>
+</div>
+<h2>Khung thép</h2>
+<div class="grid">
+<div><label for="fh">Chiều cao khung (m)</label><input id="fh" type="number" step="0.05" value="0.5"></div>
+<div><label for="fn">Số đà trên 1 tấm pin</label><input id="fn" type="number" step="1" min="1" max="6" value="3"></div>
+<div><label for="fs">Khoảng cách cột (m)</label><input id="fs" type="number" step="0.1" value="2"></div>
+<div><label for="cw">Cột cạnh nhỏ (mm)</label><input id="cw" type="number" step="5" value="40"></div>
+<div><label for="cd">Cột cạnh lớn (mm)</label><input id="cd" type="number" step="5" value="80"></div>
+<div></div>
+<div><label for="rw">Đà rộng (mm)</label><input id="rw" type="number" step="5" value="40"></div>
+<div><label for="rd">Đà cao (mm)</label><input id="rd" type="number" step="5" value="40"></div>
+<div style="grid-column:1/-1"><label style="display:flex;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" id="fon" checked style="width:auto">Đặt pin trên khung thép (phối cảnh 3D)</label></div>
+<div style="grid-column:1/-1"><label style="display:flex;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" id="foc" checked style="width:auto">Cột chỉ ở 2 đà ngoài của mỗi tấm pin (đà giữa không có cột)</label></div>
+</div>
+<div class="hint" id="finfo" style="white-space:pre-line"></div>
+<h2>Kích thước mái khách hàng</h2>
+<div id="blocks"></div>
+<button class="add" id="add">Thêm khối mái (mái nhiều phần)</button>
+<div class="hint" id="info"></div>
+<p class="hint">Rộng là cạnh ngang, Dài là cạnh đứng của bản vẽ. Vị trí X, Y chỉ cần chỉnh khi có nhiều khối mái. Kích thước tính theo mặt bằng, độ dốc làm mái thực dài hơn và tấm pin xếp trên mặt dốc.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const S={F:{oc:true,h:.5,s:2,n:3,cw:40,cd:80,rw:40,rd:40,on:true},mode:'pan',sel:-1,fix:null,cust:'',L:2.383,W:1.13,m:.3,g:0,wp:620,ori:'auto',north:0,off:new Set(),tab:'2d',blocks:[
+{n:'Mái chính',x:0,y:0,w:8,h:10,pv:1,pt:5,dr:'d',ht:3}]};
+let P=[];
+const NM=['Bắc','Đông Bắc','Đông','Đông Nam','Nam','Tây Nam','Tây','Tây Bắc'],AX={u:0,r:90,d:180,l:270},DN={u:'trên',d:'dưới',l:'trái',r:'phải'};
+const cd=d=>NM[Math.round(((AX[d]+S.north)%360)/45)%8],cp=b=>cd(b.dr);
+function info(){$('info').textContent=S.blocks.map((b,i)=>{const a=b.w*b.h;return b.n+': mặt bằng '+f1(a)+' m², mái thực '+f1(a/Math.cos((b.pt||0)*Math.PI/180))+' m², dốc '+(b.pt||0)+'° về hướng '+cp(b)+(b.pv?', '+P.filter(p=>p.bi===i&&!S.off.has(p.k)).length+' tấm':', không đặt pin');}).join('\n');}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const f1=n=>(Math.round(n*100)/100).toString().replace('.',',');
+
+function layout(){
+  const out=[];
+  S.blocks.forEach((b,bi)=>{
+    if(!b.pv)return;
+    const cs=Math.cos((b.pt||0)*Math.PI/180),vt=b.dr==='u'||b.dr==='d',kx=vt?1:1/cs,ky=vt?1/cs:1,uw=b.w*kx-2*S.m,uh=b.h*ky-2*S.m;
+    if(uw<=0||uh<=0)return;
+    const opts=[];
+    for(const o of ['p','l']){
+      if(S.ori!=='auto'&&S.ori!==o)continue;
+      const pw=o==='p'?S.W:S.L,ph=o==='p'?S.L:S.W;
+      const c=Math.floor((uw+S.g)/(pw+S.g)+1e-9),r=Math.floor((uh+S.g)/(ph+S.g)+1e-9);
+      opts.push({pw,ph,c,r,n:c*r});
+    }
+    opts.sort((a,b)=>b.n-a.n);
+    const t=opts[0];
+    if(!t||!t.n)return;
+    const tw=t.c*t.pw+(t.c-1)*S.g,th=t.r*t.ph+(t.r-1)*S.g;
+    const x0=(b.w*kx-tw)/2,y0=(b.h*ky-th)/2;
+    for(let r=0;r<t.r;r++)for(let c=0;c<t.c;c++)
+      out.push({bi,x:b.x+(x0+c*(t.pw+S.g))/kx,y:b.y+(y0+r*(t.ph+S.g))/ky,w:t.pw/kx,h:t.ph/ky,sw:t.pw,sh:t.ph,k:bi+'-'+r+'-'+c});
+  });
+  return out;
+}
+
+function summary(){
+  const n=P.filter(p=>!S.off.has(p.k)).length;
+  const area=S.blocks.reduce((s,b)=>s+b.w*b.h/Math.cos((b.pt||0)*Math.PI/180),0);
+  const pa=n*S.L*S.W;
+  $('sum').innerHTML='<div><b>'+n+'</b><span>Số tấm pin</span></div><div><b>'+f1(n*S.wp/1000)+'</b><span>Công suất kWp</span></div><div><b>'+f1(area)+'</b><span>Diện tích mái thực m²</span></div><div><b>'+f1(pa)+'</b><span>Diện tích pin m²</span></div>';
+  info();finfo();
+}
+
+function draw2d(){
+  const cv=$('c2'),W=cv.parentElement.clientWidth;
+  if(!W)return;
+  let mx=Math.max(1,...S.blocks.map(b=>b.x+b.w)),my=Math.max(1,...S.blocks.map(b=>b.y+b.h));
+  if(S.fix){mx=Math.max(mx,S.fix.mx);my=Math.max(my,S.fix.my);}
+  const pad=36,sc=(W-2*pad)/mx,H=my*sc+2*pad,dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
+  const g=cv.getContext('2d');g.scale(dpr,dpr);
+  cv._m={sc,pad};
+  const X=v=>pad+v*sc,Y=v=>pad+v*sc;
+  g.font='12px system-ui,sans-serif';g.textBaseline='middle';g.fillStyle=css('--mut');g.textAlign='left';g.fillText('Phía trên bản vẽ: '+NM[Math.round(S.north/45)%8],8,12);
+  if(S.cust){g.textAlign='right';g.fillStyle=css('--fg');g.fillText('Khách hàng: '+S.cust,W-8,12);g.fillStyle=css('--mut');}
+  g.textAlign='center';
+  S.blocks.forEach((b,bi)=>{
+    g.fillStyle=css('--roof');g.fillRect(X(b.x),Y(b.y),b.w*sc,b.h*sc);
+    if(!b.pv){
+      g.save();g.beginPath();g.rect(X(b.x),Y(b.y),b.w*sc,b.h*sc);g.clip();
+      g.strokeStyle=css('--hat');g.lineWidth=1;
+      for(let i=-b.h*sc;i<b.w*sc+b.h*sc;i+=7){g.beginPath();g.moveTo(X(b.x)+i,Y(b.y)+b.h*sc);g.lineTo(X(b.x)+i+b.h*sc,Y(b.y));g.stroke();}
+      g.restore();
+    }
+    g.strokeStyle=bi===S.sel?css('--acc'):css('--fg');g.lineWidth=bi===S.sel?2.5:1.2;g.strokeRect(X(b.x),Y(b.y),b.w*sc,b.h*sc);
+    g.fillStyle=css('--mut');
+    const top=b.y===0;
+    if(b.pv){const yy=top?Y(b.y)-26:Y(b.y+b.h)+14,cx=X(b.x+b.w/2);g.fillText(f1(b.w)+' × '+f1(b.h)+' m',cx,yy);g.fillText(({u:'↑',d:'↓',l:'←',r:'→'})[b.dr]+' '+(b.pt||0)+'° '+cp(b),cx,yy+14);}
+  });
+  P.forEach((p,i)=>{
+    const off=S.off.has(p.k);
+    g.beginPath();g.rect(X(p.x),Y(p.y),p.w*sc,p.h*sc);
+    if(off){g.setLineDash([4,3]);g.strokeStyle=css('--mut');g.lineWidth=1;g.stroke();g.setLineDash([]);
+      const ix=Math.min(6,p.w*sc*.2),iy=Math.min(6,p.h*sc*.2),x1=X(p.x)+ix,y1=Y(p.y)+iy,x2=X(p.x+p.w)-ix,y2=Y(p.y+p.h)-iy;
+      g.strokeStyle=css('--x');g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.moveTo(x2,y1);g.lineTo(x1,y2);g.stroke();g.lineCap='butt';}
+    else{g.fillStyle=css('--pan');g.fill();g.strokeStyle=css('--pan2');g.lineWidth=.8;g.stroke();}
+  });
+  let k=0;
+  P.forEach(p=>{
+    if(S.off.has(p.k))return;k++;
+    g.fillStyle='#fff';g.fillText(k,X(p.x+p.w/2),Y(p.y+p.h/2));
+  });
+}
+
+$('c2').addEventListener('click',e=>{
+  if(S.mode!=='pan')return;
+  const cv=$('c2'),r=cv.getBoundingClientRect(),{sc,pad}=cv._m;
+  const mx=(e.clientX-r.left-pad)/sc,my=(e.clientY-r.top-pad)/sc;
+  const p=P.find(p=>mx>=p.x&&mx<=p.x+p.w&&my>=p.y&&my<=p.y+p.h);
+  if(!p)return;
+  S.off.has(p.k)?S.off.delete(p.k):S.off.add(p.k);
+  summary();draw2d();
+});
+
+function hint2(){$('hint').textContent=S.mode==='move'?'Kéo khối mái để dời vị trí, khối tự bám vào cạnh khối khác. Cũng có thể sửa số X, Y bên dưới.':'Bấm vào tấm pin trên bản vẽ để bỏ (hiện dấu ✕) hoặc đặt lại tấm đó.';}
+function setMode(m){S.mode=m;S.sel=-1;$('mpan').setAttribute('aria-pressed',m==='pan');$('mmove').setAttribute('aria-pressed',m==='move');$('c2').classList.toggle('mv',m==='move');hint2();draw2d();}
+$('mpan').onclick=()=>setMode('pan');$('mmove').onclick=()=>setMode('move');
+(function(){
+  const cv=$('c2');let drag=null;
+  const pos=e=>{const r=cv.getBoundingClientRect(),{sc,pad}=cv._m;return{x:(e.clientX-r.left-pad)/sc,y:(e.clientY-r.top-pad)/sc};};
+  cv.addEventListener('pointerdown',e=>{
+    if(S.mode!=='move')return;
+    const q=pos(e);let i=-1;
+    for(let k=S.blocks.length-1;k>=0;k--){const b=S.blocks[k];if(q.x>=b.x&&q.x<=b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h){i=k;break;}}
+    if(i<0)return;
+    const b=S.blocks[i];
+    drag={i,ox:q.x-b.x,oy:q.y-b.y};
+    S.sel=i;
+    S.fix={mx:Math.max(...S.blocks.map(b=>b.x+b.w))+3,my:Math.max(...S.blocks.map(b=>b.y+b.h))+3};
+    cv.setPointerCapture(e.pointerId);cv.classList.add('dg');draw2d();
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const q=pos(e),b=S.blocks[drag.i],T=.25;
+    let x=q.x-drag.ox,y=q.y-drag.oy;
+    const snap=(v,c)=>{let best=Math.round(v*10)/10,d=T;c.forEach(t=>{if(Math.abs(v-t)<d){d=Math.abs(v-t);best=t;}});return best;};
+    const cx=[],cy=[];
+    S.blocks.forEach((o,k)=>{if(k===drag.i)return;cx.push(o.x,o.x+o.w,o.x-b.w,o.x+o.w-b.w);cy.push(o.y,o.y+o.h,o.y-b.h,o.y+o.h-b.h);});
+    x=snap(x,cx);y=snap(y,cy);
+    x=Math.max(0,Math.min(x,S.fix.mx-b.w));y=Math.max(0,Math.min(y,S.fix.my-b.h));
+    b.x=Math.round(x*100)/100;b.y=Math.round(y*100)/100;
+    const ix=document.querySelector('input[data-i="'+drag.i+'"][data-k="x"]'),iy=document.querySelector('input[data-i="'+drag.i+'"][data-k="y"]');
+    if(ix)ix.value=b.x;if(iy)iy.value=b.y;
+    upd();
+  });
+  const end=()=>{if(!drag)return;drag=null;S.fix=null;cv.classList.remove('dg');draw2d();};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+})();
+
+let R,Sc,Cam,G,th=.8,ph=.95,rad=24,dirty=true,ctr={x:4,z:5},ok3=true;
+function init3(){
+  try{
+    R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    $('v3').appendChild(R.domElement);
+    Sc=new THREE.Scene();Cam=new THREE.PerspectiveCamera(45,1,.1,300);
+    Sc.add(new THREE.AmbientLight(0xffffff,.7));
+    const d=new THREE.DirectionalLight(0xffffff,.8);d.position.set(10,20,8);Sc.add(d);
+    const d2=new THREE.DirectionalLight(0xffffff,.45);d2.position.set(-10,-20,-8);Sc.add(d2);
+    G=new THREE.Group();Sc.add(G);
+    const el=$('v3'),pts=new Map();let pd=0;
+    el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pd=0;});
+    el.addEventListener('pointermove',e=>{
+      if(!pts.has(e.pointerId))return;
+      const o=pts.get(e.pointerId);
+      if(pts.size===1){th-=(e.clientX-o[0])*.008;ph=Math.min(1.5,Math.max(.15,ph-(e.clientY-o[1])*.008));}
+      pts.set(e.pointerId,[e.clientX,e.clientY]);
+      if(pts.size===2){const a=[...pts.values()],d2=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)rad=Math.min(80,Math.max(6,rad*pd/d2));pd=d2;}
+      dirty=true;
+    });
+    const up=e=>{pts.delete(e.pointerId);pd=0;};
+    el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+    el.addEventListener('wheel',e=>{e.preventDefault();rad=Math.min(80,Math.max(6,rad*(e.deltaY>0?1.1:.9)));dirty=true;},{passive:false});
+    (function loop(){requestAnimationFrame(loop);if(!dirty||S.tab!=='3d')return;dirty=false;
+      Cam.position.set(ctr.x+rad*Math.sin(ph)*Math.sin(th),rad*Math.cos(ph)+1.5,ctr.z+rad*Math.sin(ph)*Math.cos(th));
+      Cam.lookAt(ctr.x,1.5,ctr.z);R.render(Sc,Cam);})();
+  }catch(e){ok3=false;$('v3').textContent='Trình duyệt này không hiển thị được 3D.';}
+}
+function size3(){
+  if(!R)return;const w=$('v3').clientWidth;
+  R.setSize(w,380);Cam.aspect=w/380;Cam.updateProjectionMatrix();dirty=true;
+}
+function build3d(){
+  if(!ok3||!G)return;
+  while(G.children.length)G.remove(G.children[0]);
+  const mx=Math.max(...S.blocks.map(b=>b.x+b.w)),my=Math.max(...S.blocks.map(b=>b.y+b.h));
+  ctr={x:mx/2,z:my/2};
+  const H=3,mat=c=>new THREE.MeshLambertMaterial({color:c});
+  const wall=mat(0xc9c4b4),roof=mat(0xe4e0d4),hat=mat(0xa39d8c);
+  const add=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);G.add(o);return o;};
+  S.blocks.forEach(b=>{
+    const tn=Math.tan((b.pt||0)*Math.PI/180),ry=(x,z)=>(b.ht||H)+tn*(b.dr==='d'?b.y+b.h-z:b.dr==='u'?z-b.y:b.dr==='r'?b.x+b.w-x:x-b.x);
+    const c=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]],v=[];
+    const q=(a,e,f,d)=>{v.push(...a,...e,...f,...a,...f,...d);};
+    const bt=c.map(p=>[p[0],0,p[1]]),tp=c.map(p=>[p[0],ry(p[0],p[1]),p[1]]);
+    q(tp[0],tp[3],tp[2],tp[1]);
+    for(let i=0;i<4;i++){const j=(i+1)%4;q(bt[i],bt[j],tp[j],tp[i]);}
+    const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(v,3));ge.computeVertexNormals();
+    G.add(new THREE.Mesh(ge,new THREE.MeshLambertMaterial({color:b.pv?0xe4e6e9:0xc3c6ca,side:THREE.DoubleSide,flatShading:true})));
+    
+  });
+  const pm=mat(0x2a5da8);
+  P.forEach(p=>{
+    if(S.off.has(p.k))return;
+    const b=S.blocks[p.bi],tn=Math.tan((b.pt||0)*Math.PI/180),a=(b.pt||0)*Math.PI/180,cx=p.x+p.w/2,cz=p.y+p.h/2;
+    const t=b.dr==='d'?b.y+b.h-cz:b.dr==='u'?cz-b.y:b.dr==='r'?b.x+b.w-cx:cx-b.x;
+    const o=add(p.sw-.02,.05,p.sh-.02,cx,(b.ht||H)+t*tn+(S.F.on?S.F.h+.03:.08),cz,pm);
+    if(b.dr==='d')o.rotation.x=a;else if(b.dr==='u')o.rotation.x=-a;else if(b.dr==='r')o.rotation.z=-a;else o.rotation.z=a;
+    const l=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry),new THREE.LineBasicMaterial({color:0xb9d1f3}));
+    l.position.copy(o.position);l.rotation.copy(o.rotation);G.add(l);
+  });
+  if(S.F.on)frame3d(add,mat);
+  dirty=true;
+}
+
+function frame(){
+  const F=S.F,fq=F.n<2?[.5]:Array.from({length:F.n},(_,i)=>.12+i*.76/(F.n-1)),gp=new Map(),rails=[],cols=[];
+  P.forEach(p=>{
+    if(S.off.has(p.k))return;
+    const b=S.blocks[p.bi],vt=b.dr==='u'||b.dr==='d',s=p.k.split('-'),key=p.bi+'-'+(vt?s[1]:s[2]);
+    if(!gp.has(key))gp.set(key,{vt,ps:[]});gp.get(key).ps.push(p);
+  });
+  gp.forEach(({vt,ps})=>{
+    const bi=ps[0].bi,p0=ps[0];
+    if(vt){const x0=Math.min(...ps.map(p=>p.x)),x1=Math.max(...ps.map(p=>p.x+p.w));fq.forEach((f,k)=>{const y=p0.y+f*p0.h;rails.push({bi,k,ax:'x',x0,x1,y0:y,y1:y});});}
+    else{const y0=Math.min(...ps.map(p=>p.y)),y1=Math.max(...ps.map(p=>p.y+p.h));fq.forEach((f,k)=>{const x=p0.x+f*p0.w;rails.push({bi,k,ax:'y',x0:x,x1:x,y0,y1});});}
+  });
+  rails.forEach(r=>{
+    if(F.oc&&r.k!==0&&r.k!==F.n-1)return;
+    const len=r.ax==='x'?r.x1-r.x0:r.y1-r.y0,ds=[];
+    if(len<=.4)ds.push(0);else for(let d=0;d<len-.4;d+=F.s)ds.push(d);
+    ds.push(len);
+    ds.forEach(d=>{const t=len>0?d/len:0;cols.push({bi:r.bi,ax:r.ax,x:r.x0+(r.x1-r.x0)*t,y:r.y0+(r.y1-r.y0)*t});});
+  });
+  return{rails,cols};
+}
+function colLen(){return Math.max(.05,S.F.h-S.F.rd/1000);}
+function finfo(){
+  const F=S.F,fr=frame(),rl=fr.rails.reduce((s,r)=>s+Math.hypot(r.x1-r.x0,r.y1-r.y0),0),ch=colLen();
+  $('finfo').textContent='Đà '+F.rw+'×'+F.rd+' mm: '+fr.rails.length+' thanh ('+F.n+' đà/tấm), tổng dài '+f1(rl)+' m\nCột '+F.cw+'×'+F.cd+' mm: '+fr.cols.length+' cột, mỗi cột dài '+f1(ch)+' m, tổng dài '+f1(fr.cols.length*ch)+' m\nCao khung '+f1(F.h)+' m, tính từ mặt mái đến mặt dưới tấm pin.';
+}
+function ry3(b,x,z){return(b.ht||3)+Math.tan((b.pt||0)*Math.PI/180)*(b.dr==='d'?b.y+b.h-z:b.dr==='u'?z-b.y:b.dr==='r'?b.x+b.w-x:x-b.x);}
+function frame3d(add,mat){
+  const F=S.F,fr=frame(),ms=mat(0xd98a2b),mc=mat(0x555a63),v=x=>Math.max(x,.06),ch=colLen();
+  fr.rails.forEach(r=>{
+    const b=S.blocks[r.bi],cx=(r.x0+r.x1)/2,cz=(r.y0+r.y1)/2,y=ry3(b,cx,cz)+F.h-F.rd/2000;
+    if(r.ax==='x')add(r.x1-r.x0,v(F.rd/1000),v(F.rw/1000),cx,y,cz,ms);else add(v(F.rw/1000),v(F.rd/1000),r.y1-r.y0,cx,y,cz,ms);
+  });
+  fr.cols.forEach(c=>{
+    const b=S.blocks[c.bi],y=ry3(b,c.x,c.y),a=c.ax==='x',l=v(F.cd/1000),w=v(F.cw/1000);
+    add(a?l:w,ch,a?w:l,c.x,y+ch/2,c.y,mc);
+  });
+}
+
+function drawFrame(){
+  const cv=$('cf'),W=cv.parentElement.clientWidth;
+  if(!W)return;
+  const F=S.F,fr=frame(),mx=Math.max(1,...S.blocks.map(b=>b.x+b.w)),my=Math.max(1,...S.blocks.map(b=>b.y+b.h));
+  const pad=36,sc=(W-2*pad)/mx,ph=my*sc+2*pad,DH=290,dpr=window.devicePixelRatio||1,H=ph+DH;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
+  const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const X=v=>pad+v*sc,Y=v=>pad+v*sc;
+  g.font='12px system-ui,sans-serif';g.textBaseline='middle';g.textAlign='left';
+  g.fillStyle=css('--fg');g.fillText('Mặt bằng khung thép, cao '+f1(F.h)+' m',8,12);
+  if(S.cust){g.textAlign='right';g.fillText('Khách hàng: '+S.cust,W-8,12);g.textAlign='left';}
+  S.blocks.forEach(b=>{g.fillStyle=css('--roof');g.fillRect(X(b.x),Y(b.y),b.w*sc,b.h*sc);g.strokeStyle=css('--mut');g.lineWidth=1;g.strokeRect(X(b.x),Y(b.y),b.w*sc,b.h*sc);});
+  g.setLineDash([3,3]);g.strokeStyle=css('--pan');g.lineWidth=1;
+  P.forEach(p=>{if(!S.off.has(p.k))g.strokeRect(X(p.x),Y(p.y),p.w*sc,p.h*sc);});
+  g.setLineDash([]);
+  g.strokeStyle=css('--acc');g.lineWidth=3;
+  fr.rails.forEach(r=>{g.beginPath();g.moveTo(X(r.x0),Y(r.y0));g.lineTo(X(r.x1),Y(r.y1));g.stroke();});
+  g.fillStyle=css('--fg');
+  fr.cols.forEach(c=>g.fillRect(X(c.x)-3.5,Y(c.y)-3.5,7,7));
+  const ly=my*sc+pad+16;
+  g.strokeStyle=css('--acc');g.lineWidth=3;g.beginPath();g.moveTo(pad,ly);g.lineTo(pad+22,ly);g.stroke();
+  g.fillStyle=css('--mut');g.fillText('Đà '+F.rw+'×'+F.rd,pad+28,ly);
+  const lx=pad+28+g.measureText('Đà '+F.rw+'×'+F.rd).width+18;
+  g.fillStyle=css('--fg');g.fillRect(lx,ly-3.5,7,7);g.fillStyle=css('--mut');g.fillText('Cột '+F.cw+'×'+F.cd+' mm',lx+13,ly);
+  g.strokeStyle=css('--pan');g.lineWidth=1;g.setLineDash([3,3]);
+  const lx2=lx+13+g.measureText('Cột '+F.cw+'×'+F.cd+' mm').width+18;
+  if(lx2+90<W){g.strokeRect(lx2,ly-5,16,10);g.setLineDash([]);g.fillText('Tấm pin',lx2+22,ly);}
+  g.setLineDash([]);
+
+  const y0=ph+4;
+  g.fillStyle=css('--fg');g.fillText('Mặt cắt 1 tấm pin, nhìn dọc theo hướng dốc mái',8,y0+10);
+  const p=P.find(p=>!S.off.has(p.k));
+  if(!p){g.fillStyle=css('--mut');g.fillText('Chưa có tấm pin để vẽ mặt cắt.',pad,y0+50);return;}
+  const b=S.blocks[p.bi],vt=b.dr==='u'||b.dr==='d',D=vt?p.sh:p.sw,a=(b.pt||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+  const ch=colLen(),rd=F.rd/1000,rise=D*sa,totH=rise+F.h+.15,hs=150;
+  const s=Math.min((W-2*pad-60)/(D*ca),hs/totH),xo=pad+60,yb=y0+30+hs;
+  const fq=F.n<2?[.5]:Array.from({length:F.n},(_,i)=>.12+i*.76/(F.n-1));
+  const pt=Math.max(4,.035*s);
+  g.strokeStyle=css('--hat');g.lineWidth=3;g.beginPath();g.moveTo(xo-10,yb+10*sa/ca);g.lineTo(xo+D*ca*s+10,yb-rise*s-10*sa/ca);g.stroke();
+  fq.forEach(f=>{
+    const t=f*D,cx=xo+t*ca*s,cy=yb-t*sa*s,cwid=Math.max(4,F.cw/1000*s),rw=Math.max(4,F.rw/1000*s),rh=Math.max(4,rd*s);
+    g.fillStyle=css('--fg');g.fillRect(cx-cwid/2,cy-ch*s,cwid,ch*s);
+    g.fillStyle=css('--acc');g.fillRect(cx-rw/2,cy-F.h*s,rw,rh);
+  });
+  g.fillStyle=css('--pan');g.beginPath();
+  g.moveTo(xo,yb-F.h*s);g.lineTo(xo+D*ca*s,yb-rise*s-F.h*s);g.lineTo(xo+D*ca*s,yb-rise*s-F.h*s-pt);g.lineTo(xo,yb-F.h*s-pt);g.closePath();g.fill();
+  const dx=xo-26;
+  g.strokeStyle=css('--mut');g.lineWidth=1;g.beginPath();g.moveTo(dx,yb);g.lineTo(dx,yb-F.h*s);g.moveTo(dx-4,yb);g.lineTo(dx+4,yb);g.moveTo(dx-4,yb-F.h*s);g.lineTo(dx+4,yb-F.h*s);g.stroke();
+  g.fillStyle=css('--fg');g.textAlign='right';g.fillText('H = '+f1(F.h)+' m',dx-8,yb-F.h*s/2);g.textAlign='left';
+  g.fillStyle=css('--mut');
+  const L=['Cột '+F.cw+'×'+F.cd+' mm, dài '+f1(ch)+' m','Đà '+F.rw+'×'+F.rd+' mm, '+F.n+' đà trên 1 tấm pin','Tấm pin '+f1(D)+' m theo hướng dốc, dốc mái '+(b.pt||0)+'°'];
+  L.forEach((t,i)=>g.fillText(t,pad,yb+26+i*16));
+}
+
+function show(t){
+  S.tab=t;
+  [['t2','2d'],['t3','3d'],['tf','fr']].forEach(([i,k])=>$(i).setAttribute('aria-selected',t===k));
+  $('c2').hidden=t!=='2d';$('v3').hidden=t!=='3d';$('cf').hidden=t!=='fr';$('zm').hidden=t!=='3d';
+  $('modes').hidden=t!=='2d';
+  if(t==='2d')hint2();
+  else if(t==='fr')$('hint').textContent='Bản vẽ khung thép: mặt bằng cột và đà, mặt cắt 1 tấm pin. Chỉnh chiều cao, kích thước ở mục Khung thép bên dưới.';
+  else $('hint').textContent='Kéo để xoay, hai ngón hoặc nút +/− để phóng to, thu nhỏ.';
+  if(t==='3d'){if(!R)init3();size3();build3d();}else if(t==='fr')drawFrame();else draw2d();
+}
+$('t2').onclick=()=>show('2d');$('t3').onclick=()=>show('3d');$('tf').onclick=()=>show('fr');
+$('zi').onclick=()=>{rad=Math.max(6,rad*.85);dirty=true;};
+$('zo').onclick=()=>{rad=Math.min(80,rad*1.18);dirty=true;};
+
+function upd(){
+  P=layout();summary();
+  if(S.tab==='2d')draw2d();else if(S.tab==='fr')drawFrame();else build3d();
+}
+['L','W','wp','m','g'].forEach(k=>$(k).addEventListener('input',e=>{
+  const v=parseFloat(e.target.value);if(!(v>=0))return;
+  if((k==='L'||k==='W')&&v<=0)return;
+  S[k]=v;S.off.clear();upd();
+}));
+$('cn').addEventListener('input',e=>{
+  S.cust=e.target.value.trim();
+  $('ttl').textContent='Bố trí pin mái nhà'+(S.cust?' – '+S.cust:'');
+  document.title=$('ttl').textContent;
+  if(S.tab==='2d')draw2d();
+});
+const FM={fh:'h',fs:'s',fn:'n',cw:'cw',cd:'cd',rw:'rw',rd:'rd'};
+Object.keys(FM).forEach(id=>$(id).addEventListener('input',e=>{
+  const v=parseFloat(e.target.value);if(!(v>0))return;
+  S.F[FM[id]]=id==='fn'?Math.max(1,Math.min(6,Math.round(v))):v;upd();
+}));
+$('foc').addEventListener('change',e=>{S.F.oc=e.target.checked;upd();});
+$('fon').addEventListener('change',e=>{S.F.on=e.target.checked;upd();});
+$('ori').addEventListener('change',e=>{S.ori=e.target.value;S.off.clear();upd();});
+$('north').addEventListener('change',e=>{S.north=+e.target.value;rows();upd();});
+
+function rows(){
+  $('blocks').innerHTML=S.blocks.map((b,i)=>
+    '<div class="row"><div class="nm"><label>Tên</label><input data-i="'+i+'" data-k="n" value="'+b.n+'"></div>'+
+    ['x','y','w','h'].map(k=>'<div><label>'+({x:'Vị trí X (m)',y:'Vị trí Y (m)',w:'Rộng (m)',h:'Dài (m)'})[k]+'</label><input type="number" step="0.1" data-i="'+i+'" data-k="'+k+'" value="'+b[k]+'"></div>').join('')+
+    '<label class="pv"><input type="checkbox" data-i="'+i+'" data-k="pv"'+(b.pv?' checked':'')+'>Đặt pin</label><div><label>Độ dốc (°)</label><input type="number" step="0.5" data-i="'+i+'" data-k="pt" value="'+(b.pt||0)+'"></div><div class="dr"><label>Hướng dốc xuống</label><select data-i="'+i+'" data-k="dr">'+['d','u','l','r'].map(d=>'<option value="'+d+'"'+(b.dr===d?' selected':'')+'>Phía '+DN[d]+' bản vẽ ('+cd(d)+')</option>').join('')+'</select></div><div><label>Cao (m)</label><input type="number" step="0.1" data-i="'+i+'" data-k="ht" value="'+(b.ht||3)+'"></div></div>').join('');
+}
+$('blocks').addEventListener('input',e=>{
+  const t=e.target,i=+t.dataset.i,k=t.dataset.k;if(isNaN(i))return;
+  if(k==='n')S.blocks[i].n=t.value;
+  else if(k==='pv')S.blocks[i].pv=t.checked?1:0;
+  else if(k==='dr')S.blocks[i].dr=t.value;
+  else{const v=parseFloat(t.value);if(!(v>=0))return;S.blocks[i][k]=k==='pt'?Math.min(v,60):v;}
+  S.off.clear();upd();
+});
+$('add').onclick=()=>{
+  const mx=Math.max(...S.blocks.map(b=>b.x+b.w));
+  S.blocks.push({n:'Khối '+(S.blocks.length+1),x:mx,y:0,w:4,h:4,pv:1,pt:10,dr:'d'});
+  rows();upd();
+};
+window.addEventListener('resize',()=>{if(S.tab==='2d')draw2d();else if(S.tab==='fr')drawFrame();else size3();});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.tab==='2d')draw2d();else if(S.tab==='fr')drawFrame();});
+rows();upd();
+</script>
+<script>(function(){function h(){parent.postMessage({simH:Math.ceil(document.documentElement.getBoundingClientRect().height)},"*")}if(window.ResizeObserver){var o=new ResizeObserver(h);o.observe(document.documentElement);o.observe(document.body)}addEventListener("load",h);setTimeout(h,300)})();</script></body>
+</html>
