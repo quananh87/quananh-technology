@@ -642,8 +642,9 @@ $('#posts').onclick=e=>{const E=e.target.dataset.e,D=e.target.dataset.d;
   if(D){if(confirm('Xóa bài này?')){db.collection('posts').doc(D).delete().catch(e=>alert('Không xóa được: '+e.message))}return}
   const c=e.target.closest('.card');if(c)readPost(c.dataset.id)};
 $('#adm').onclick=()=>{if(!auth){alert('Chưa cấu hình Firebase');return}if(admin){location.hash='#tin-tuc';return}
-  const c=prompt('Nhập mã quản trị');if(!c)return;
-  auth.signInWithEmailAndPassword(ADMIN_EMAIL,c).then(()=>{location.hash='#tin-tuc'}).catch(e=>alert(/invalid|wrong|not-found/.test(e.code)?'Sai mã quản trị':'Đăng nhập lỗi: '+e.message))};
+  openM('<h3 style="margin-top:0">Đăng nhập quản trị</h3><p style="color:var(--mu)">Nhập mã quản trị để sửa nội dung website.</p><label>Mã quản trị</label><input id="lgc" type="password" autocomplete="current-password" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><p id="lge" style="color:#ff6b6b;min-height:18px"></p><button class="btn" id="lgb">Đăng nhập</button>');
+  const go=()=>{const c=$("#lgc").value.trim();if(!c)return;auth.signInWithEmailAndPassword(ADMIN_EMAIL,c).then(()=>{closeM();location.hash='#tin-tuc'}).catch(e=>{$("#lge").textContent=/invalid|wrong|not-found/.test(e.code)?'Sai mã quản trị, anh kiểm tra lại.':'Đăng nhập lỗi: '+e.message})};
+  $("#lgb").onclick=go;$("#lgc").onkeydown=e=>{if(e.key==='Enter')go()};$("#lgc").focus()};
 $('#out').onclick=()=>{auth&&auth.signOut()};
 $('#newp').onclick=()=>editPost(null);
 $('#bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(posts)],{type:'application/json'}));a.download='quananh-baiviet-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
