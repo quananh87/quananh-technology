@@ -639,7 +639,7 @@ function editPost(id){const p=posts.find(x=>x.id===id)||{cat:'nlmt',title:'',bod
     savePost(o).then(()=>{closeM();pcat=o.cat}).catch(e=>alert('Không lưu được: '+e.message))}}
 $('#posts').onclick=e=>{const E=e.target.dataset.e,D=e.target.dataset.d;
   if(E)return editPost(E);
-  if(D){if(confirm('Xóa bài này?')){db.collection('posts').doc(D).delete().catch(e=>alert('Không xóa được: '+e.message))}return}
+  if(D){openM('<h3 style="margin-top:0">Xóa bài này?</h3><p style="color:var(--mu)">Bài viết sẽ bị xóa khỏi website.</p><button class="btn" id="cfd">Xóa bài</button> <button class="btn o" onclick="closeM()">Hủy</button>');$('#cfd').onclick=()=>{db.collection('posts').doc(D).delete().catch(e=>alert('Không xóa được: '+e.message));closeM()};return}
   const c=e.target.closest('.card');if(c)readPost(c.dataset.id)};
 $('#adm').onclick=()=>{if(!auth){alert('Chưa cấu hình Firebase');return}if(admin){location.hash='#tin-tuc';return}
   openM('<h3 style="margin-top:0">Đăng nhập quản trị</h3><p style="color:var(--mu)">Nhập mã quản trị để sửa nội dung website.</p><label>Mã quản trị</label><input id="lgc" type="password" autocomplete="current-password" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><p id="lge" style="color:#ff6b6b;min-height:18px"></p><button class="btn" id="lgb">Đăng nhập</button>');
