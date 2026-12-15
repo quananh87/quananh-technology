@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Quan Anh Technology smart mini hub – Mô phỏng 3D trạm mẫu</title>
+<meta name="claude:search" content="Mô phỏng 3D một trạm dừng chân thông minh (Quan Anh Technology smart mini hub): nhà sảnh, nhà vệ sinh 8 buồng, khu sạc xe điện, camera, loa, đèn, màn LED và 28 tấm pin NLMT (mái sảnh và mái che bãi xe) cùng quay về hướng Nam, tủ pin lưu trữ, QR thanh toán trụ sạc và tủ bán hàng tự động. Bấm các kịch bản như cháy, xâm nhập, ở quá lâu trong nhà vệ sinh để xem thiết bị phản ứng. Giống một digital twin của hệ thống IoT.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#eef2f4;--card:#fff;--tx:#12202a;--mu:#5a6b78;--bd:#d6dee3;--ac:#007c89;--bad:#d63b2f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d151b;--card:#16212a;--tx:#e6eef2;--mu:#8fa3b0;--bd:#263642;--ac:#38c3d0;--bad:#ff6a5c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d151b;--card:#16212a;--tx:#e6eef2;--mu:#8fa3b0;--bd:#263642;--ac:#38c3d0;--bad:#ff6a5c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 "Be Vietnam Pro",system-ui,sans-serif}
+header{padding:14px 16px 6px}h1{margin:0;font-size:20px;font-weight:700}header p{margin:2px 0 0;color:var(--mu);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;padding:8px 16px 16px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+#v{position:relative;height:62vh;min-height:340px;border-radius:10px;overflow:hidden;border:1px solid var(--bd);background:#0b1218;touch-action:none}
+#v canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#hud b{background:rgba(10,20,28,.78);color:#e8f1f5;padding:4px 9px;border-radius:6px;font-weight:600;font-size:12px}
+#hud b.bad{background:var(--bad)}
+aside{display:flex;flex-direction:column;gap:12px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px}
+h2{margin:0 0 8px;font-size:14px}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font:inherit;padding:8px;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer;text-align:left}
+button:hover,button:focus-visible{border-color:var(--ac);outline:none}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lg label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}.lg i{width:11px;height:11px;border-radius:50%;margin-top:4px;flex:none}.lg small{color:var(--mu);display:block}
+#log{max-height:210px;overflow:auto;margin:0;padding:0;list-style:none}#log li{padding:4px 0;border-bottom:1px solid var(--bd)}#log li:first-child{font-weight:600}#log .bad{color:var(--bad)}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;color:var(--mu)}.st b{color:var(--tx)}
+.note{color:var(--mu);font-size:12px;margin:8px 0 0}
+#toasts{position:absolute;right:10px;top:10px;width:min(300px,62%);display:flex;flex-direction:column;gap:6px;pointer-events:none}.ts{background:rgba(10,20,28,.9);color:#e8f1f5;border-left:4px solid #38c3d0;border-radius:6px;padding:7px 10px;font-size:12px}.ts.bad{border-color:#ff6a5c}.ts b{display:block}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body>
+<header><h1>Quan Anh Technology smart mini hub – trạm mẫu mô phỏng 3D</h1>
+<p>Kéo chuột để xoay, cuộn để phóng to. Chọn kịch bản bên phải để xem thiết bị phản ứng. Bố cục trạm và số lượng thiết bị là giả định để minh họa.</p></header>
+<main>
+<div id="v"><div id="hud"></div><div id="toasts"></div></div>
+<aside>
+<section><h2>Xem từng khu vực</h2><div class="sc" id="zn"></div></section>
+<section><h2>Kịch bản</h2><div class="sc" id="sc"></div></section>
+<section><h2>Trạng thái trạm</h2><div class="st" id="st"></div></section>
+<section><h2>Nhật ký sự kiện</h2><ul id="log"></ul></section>
+<section class="lg"><h2>Nhóm thiết bị (bật/tắt hiển thị)</h2><div id="lg"></div>
+<p class="note">Mô phỏng chỉ minh họa luồng xử lý. Số liệu và thời gian không phải đo thực tế. Thiết bị được vẽ phóng to khoảng 2–4 lần để dễ nhìn.</p></section>
+</aside></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a);
+const W=$('#v'),R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));W.appendChild(R.domElement);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.1,300);
+let th=.7,ph=1,dist=36;
+let fly=null;const tg=new THREE.Vector3(0,1,1);function cam(){C.position.set(tg.x+dist*Math.sin(ph)*Math.sin(th),tg.y+dist*Math.cos(ph),tg.z+dist*Math.sin(ph)*Math.cos(th));C.lookAt(tg)}
+function rs(){R.setSize(W.clientWidth,W.clientHeight);C.aspect=W.clientWidth/W.clientHeight;C.updateProjectionMatrix()}
+addEventListener('resize',rs);
+let dn=null;const pt=R.domElement;
+pt.onpointerdown=e=>{fly=null;dn=[e.clientX,e.clientY];pt.setPointerCapture(e.pointerId)};
+pt.onpointermove=e=>{if(!dn)return;th-=(e.clientX-dn[0])*.006;ph=Math.min(1.5,Math.max(.2,ph-(e.clientY-dn[1])*.006));dn=[e.clientX,e.clientY];cam()};
+pt.onpointerup=()=>dn=null;
+pt.onwheel=e=>{e.preventDefault();dist=Math.min(70,Math.max(14,dist+e.deltaY*.03));cam()};
+const amb=new THREE.AmbientLight(0xffffff,.7),sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(-10,20,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=sc.bottom=-32;sc.right=sc.top=32;sc.far=80;S.add(amb,sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
+const GR={};const GD=[
+['pw','#f2b705','Điện năng','Vconnex / đồng hồ công nghiệp (đề xuất)'],
+['pv','#4f8cff','Pin NLMT áp mái','28 tấm (12 mái sảnh, 16 mái che bãi xe), cùng hướng Nam, nghiêng 12°'],
+['bat','#9be15d','Pin lưu trữ','Tủ pin + inverter hybrid, cấp điện dự phòng (giả định)'],
+['vm','#ff9f43','Thanh toán và bán hàng','QR thanh toán trụ sạc, tủ bán hàng tự động'],
+['fire','#ff6a3d','PCCC','Aqara SD-S01D ×4 + relay T2'],
+['cam','#4aa3ff','Camera AI','Hikvision ×7 (4 ở sảnh, 3 ở nhà vệ sinh)'],
+['wc','#3ddc97','Nhà vệ sinh','Aqara FP300/FP2, nước T1, nút Mini T1 ×8 buồng'],
+['lt','#ffe08a','Chiếu sáng','Đèn cột ×8 (bộ điều khiển ngoài trời cần chọn thêm)'],
+['env','#b48cff','Môi trường','Nhiệt ẩm Aqara + cảm biến bụi mịn (bổ sung)'],
+['sp','#ff7bd5','Loa IP','Zycoo EW15 ×3'],
+['led','#7fffd4','Màn LED','CMS quảng cáo ×2 (cổng + quầy dịch vụ)']];
+GD.forEach(g=>{GR[g[0]]=new THREE.Group();S.add(GR[g[0]])});
+const col=k=>GD.find(g=>g[0]==k)[1];
+function bx(p,w,h,d,c,x,y,z,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,o));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
+function dev(k,x,y,z,r){const m=new THREE.Mesh(new THREE.SphereGeometry(r||.22,12,8),new THREE.MeshBasicMaterial({color:col(k)}));m.position.set(x,y,z);GR[k].add(m);return m}
+function part(k,x,y,z,fn){const g=new THREE.Group();g.position.set(x,y,z);GR[k].add(g);const a=(geo,c,px,py,pz,o={})=>{const m=new THREE.Mesh(geo,o.b?new THREE.MeshBasicMaterial({color:c}):M(c,{roughness:.4}));m.position.set(px,py,pz);if(o.rx)m.rotation.x=o.rx;m.castShadow=!o.b;g.add(m);return m};fn(a,g);g.add(new THREE.Mesh(new THREE.SphereGeometry(.34,12,8),new THREE.MeshBasicMaterial({color:col(k),transparent:true,opacity:.2,depthWrite:false})));return g}
+const WH=0xf4f6f7,DK=0x1d2a33,B=THREE.BoxGeometry,Cy=THREE.CylinderGeometry,Sp=THREE.SphereGeometry,PI2=Math.PI/2;
+const smoke=(x,y,z)=>part('fire',x,y,z,a=>{a(new Cy(.2,.22,.09,24),WH,0,0,0);a(new Cy(.13,.13,.095,24),0xdfe4e7,0,0,0);for(let i=0;i<8;i++){const t=i*Math.PI/4;a(new B(.05,.01,.02),0x8a949b,Math.cos(t)*.17,-.046,Math.sin(t)*.17).rotation.y=-t}a(new Sp(.018,8,6),0xff3b3b,.1,-.05,.1,{b:1})});
+const presence=(x,y,z)=>part('wc',x,y,z,a=>{a(new B(.3,.07,.3),WH,0,0,0);a(new Cy(.08,.08,.02,16),DK,0,-.04,0);a(new Sp(.016,8,6),0x3ddc97,.11,-.04,.11,{b:1})});
+const leak=(x,y,z)=>part('wc',x,y,z,a=>{a(new Sp(.14,14,8),WH,0,0,0).scale.y=.45;a(new THREE.TorusGeometry(.1,.015,6,18),0x18b6ff,0,.02,0,{rx:PI2})});
+const btn=(x,y,z)=>part('wc',x,y,z,a=>{a(new Cy(.12,.12,.04,20),WH,0,0,0,{rx:PI2});a(new Cy(.05,.05,.045,16),0xd63b2f,0,0,.005,{rx:PI2})});
+const thS=(x,y,z)=>part('env',x,y,z,a=>{a(new B(.26,.26,.07),WH,0,0,0);a(new Cy(.06,.06,.075,16),0xdfe4e7,0,0,0,{rx:PI2});a(new B(.1,.05,.01),0x1a3a40,0,.07,.04)});
+const pm=(x,y,z)=>part('env',x,y,z,a=>{a(new B(.42,.3,.14),0x2b3238,0,0,0);for(let i=0;i<4;i++)a(new B(.34,.012,.01),0x6c7882,0,-.1+i*.045,.075);a(new B(.1,.05,.01),0x38c3d0,.12,.1,.075,{b:1})});
+function car(x,z,c){const g=new THREE.Group(),ex=(pts,w,m)=>{const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const geo=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false});geo.translate(0,0,-w/2);const o=new THREE.Mesh(geo,m);o.castShadow=true;g.add(o);return o},
+bm=M(c,{metalness:.5,roughness:.3}),gl=M(0x1b2a36,{metalness:.8,roughness:.1});
+ex([[-2.2,.3],[2.2,.3],[2.2,.7],[1.9,.82],[.95,.88],[-1.3,.88],[-2.2,.8]],1.85,bm);ex([[.95,.88],[.45,1.4],[-.95,1.4],[-1.5,.88]],1.6,gl);
+const a=(geo,m,px,py,pz,rx)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);if(rx)o.rotation.x=rx;g.add(o);return o};
+a(new B(1.3,.04,1.45),bm,-.25,1.41,0);
+[[1.35,.93],[1.35,-.93],[-1.35,.93],[-1.35,-.93]].forEach(([l,w])=>{const o=a(new Cy(.36,.36,.25,22),M(0x15191d),l,.36,w,PI2);a(new Cy(.22,.22,.26,12),M(0xc3cbd2,{metalness:.8}),l,.36,w,PI2)});
+[.65,-.65].forEach(w=>{a(new B(.05,.1,.4),new THREE.MeshBasicMaterial({color:0xfff3c4}),2.2,.62,w);a(new B(.05,.1,.4),new THREE.MeshBasicMaterial({color:0xd62828}),-2.2,.66,w);a(new B(.1,.08,.12),bm,.8,.95,w*1.5)});
+g.position.set(x,0,z);g.rotation.y=PI2;ST.add(g)}
+const qt=(()=>{const q=document.createElement('canvas');q.width=q.height=64;const g=q.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,64,64);g.fillStyle='#000';for(let i=0;i<13;i++)for(let j=0;j<13;j++)if((i*7+j*13+i*j)%3==0)g.fillRect(6+i*4,6+j*4,4,4);[[4,4],[40,4],[4,40]].forEach(p=>{g.fillStyle='#000';g.fillRect(p[0],p[1],20,20);g.fillStyle='#fff';g.fillRect(p[0]+4,p[1]+4,12,12);g.fillStyle='#000';g.fillRect(p[0]+7,p[1]+7,6,6)});return new THREE.CanvasTexture(q)})();
+function qrPlate(x,i){const p=new THREE.Mesh(new THREE.PlaneGeometry(.32,.32),new THREE.MeshBasicMaterial({map:qt}));p.position.set(x,.95,5.31);GR.vm.add(p);const l=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:i==1?0x3ddc97:0xf2b705}));l.position.set(x,1.2,5.31);GR.vm.add(l)}
+const ST=new THREE.Group();S.add(ST);
+bx(ST,60,.2,44,0x39454d,0,-.1,0);
+bx(ST,40,.05,2.4,0x5b6770,0,.02,11);
+// sảnh
+const hall=bx(ST,12,4,8,0xd9e1e6,-6,2,0,{transparent:true,opacity:.2});bx(ST,12.3,.15,8.3,0x8c99a3,-6,4,0,{transparent:true,opacity:.25});
+let pvM,frM;{const pc=document.createElement('canvas');pc.width=320;pc.height=160;const g=pc.getContext('2d');g.fillStyle='#0f2347';g.fillRect(0,0,320,160);g.strokeStyle='#6a89bd';for(let i=1;i<10;i++){g.beginPath();g.moveTo(i*32,3);g.lineTo(i*32,157);g.stroke()}for(let j=1;j<6;j++){g.beginPath();g.moveTo(3,j*26.7);g.lineTo(317,j*26.7);g.stroke()}g.fillStyle='#c9d3dc';[1,2].forEach(k=>g.fillRect(3,k*53.3-1,314,2));
+const pv=M(0xffffff,{map:new THREE.CanvasTexture(pc),roughness:.3,metalness:.4}),fr=M(0xc3cbd2,{metalness:.6,roughness:.4});pvM=pv;frM=fr;
+for(let r=0;r<3;r++){const z=(r-1)*1.9;bx(GR.pv,10.8,.08,.08,0x8c99a3,-6,4.3,z);for(let c=0;c<4;c++){const p=new THREE.Mesh(new THREE.BoxGeometry(2.38,.05,1.13),[fr,fr,pv,fr,fr,fr]);p.position.set(-6+(c-1.5)*2.6,4.55,z);p.rotation.x=.21;p.castShadow=true;GR.pv.add(p)}}
+const ar=new THREE.Mesh(new THREE.ConeGeometry(.25,.8,12),new THREE.MeshBasicMaterial({color:0xf2b705}));ar.rotation.x=PI2;ar.position.set(-6,4.25,3.4);GR.pv.add(ar);
+const c2=document.createElement('canvas');c2.width=256;c2.height=64;const t=c2.getContext('2d');t.fillStyle='#f2b705';t.font='bold 38px sans-serif';t.textAlign='center';t.fillText('HƯỚNG NAM',128,46);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c2),transparent:true}));sp.scale.set(4,1,1);sp.position.set(-6,5.5,3.4);GR.pv.add(sp)}
+// nhà vệ sinh
+bx(ST,8,.15,6,0x8c99a3,8,3.3,-4,{transparent:true,opacity:.25});bx(ST,8,.1,6,0xc6d0d6,8,.05,-4);
+const cub=[];for(let i=0;i<8;i++){const x=5+(i%4)*2,z=i<4?-5.9:-2.1,m=bx(ST,1.7,2.4,1.5,0x3ddc97,x,1.2,z,{transparent:true,opacity:.5});cub.push({m,o:i%3==0?1:0,x,z});
+presence(x,2.33,z);leak(x+.5,.04,z+.5);btn(x-.6,1.1,z+.77)}
+// sạc xe
+for(let i=0;i<3;i++){bx(ST,2.6,.04,4.6,0x2c5f2e,5+i*3.4,.03,7);bx(ST,.5,1.3,.4,0xe7eef2,5+i*3.4,.65,5.1);dev('pw',5+i*3.4,1.5,5.1,.2);qrPlate(5+i*3.4,i)}
+car(5,7.6,0xc1272d);car(11.8,7.6,0x2b6cb0);
+dev('pw',-1.8,2,-3.8);dev('pw',-6,4.9,0,.28);
+// ý tưởng mới: mái che pin bãi xe, màn trạng thái trụ, pin lưu trữ, tủ bán hàng
+for(let r=0;r<4;r++)for(let c=0;c<4;c++){const p=new THREE.Mesh(new THREE.BoxGeometry(2.38,.05,1.13),[frM,frM,pvM,frM,frM,frM]);p.position.set(8.4+(c-1.5)*2.45,3.75,5.3+r*1.2);p.rotation.x=.21;p.castShadow=true;GR.pv.add(p)}
+[[3.7,4.8],[13.1,4.8],[3.7,9.4],[13.1,9.4]].forEach(p=>bx(GR.pv,.2,3.6,.2,0x8c99a3,p[0],1.8,p[1]));
+[4.8,9.4].forEach(z=>bx(GR.pv,10,.12,.12,0x8c99a3,8.4,3.55,z));
+{const k=document.createElement('canvas');k.width=512;k.height=96;const g=k.getContext('2d');g.fillStyle='#0b1218';g.fillRect(0,0,512,96);g.font='bold 30px sans-serif';g.textAlign='center';[['TRỤ 1','ĐANG SẠC','#f2b705'],['TRỤ 2','TRỐNG','#3ddc97'],['TRỤ 3','ĐANG SẠC','#f2b705']].forEach((t,i)=>{g.fillStyle='#e8f1f5';g.fillText(t[0],85+i*171,38);g.fillStyle=t[2];g.fillText(t[1],85+i*171,76)});
+const bd=new THREE.Mesh(new THREE.PlaneGeometry(5,.94),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(k)}));bd.position.set(8.4,3,4.78);GR.led.add(bd);[6,10.8].forEach(x=>bx(GR.led,.05,.5,.05,0x6b7780,x,3.3,4.78))}
+bx(GR.bat,1.4,2,.9,0xeef2f4,14.3,1,-4);bx(GR.bat,.9,1.4,.4,0x8c99a3,15.9,.7,-4);bx(GR.bat,.04,1.8,.02,0x9aa6ae,14.3,1,-3.54);
+const bl=new THREE.Mesh(new THREE.BoxGeometry(1,.07,.02),new THREE.MeshBasicMaterial({color:0x3ddc97}));bl.position.set(14.3,1.65,-3.54);GR.bat.add(bl);
+{const k=document.createElement('canvas');k.width=256;k.height=64;const g=k.getContext('2d');g.fillStyle='#9be15d';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText('PIN LƯU TRỮ',128,44);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(k),transparent:true}));sp.scale.set(3,.75,1);sp.position.set(14.8,2.7,-4);GR.bat.add(sp)}
+bx(GR.vm,.9,1.8,.7,0xc1272d,-2.3,.9,-3.3);bx(GR.vm,.68,1.3,.02,0x9ad7ff,-2.35,1.0,-2.94,{transparent:true,opacity:.55});
+for(let r=0;r<4;r++)for(let c=0;c<3;c++)bx(GR.vm,.16,.2,.1,[0xf2b705,0x2f6fdb,0x3fa56a,0xd94f4f][(r+c)%4],-2.58+c*.24,1.5-r*.32,-3.0);
+bx(GR.vm,.16,.5,.02,0x1a3a40,-1.95,1.2,-2.94);const vq=new THREE.Mesh(new THREE.PlaneGeometry(.14,.14),new THREE.MeshBasicMaterial({map:qt}));vq.position.set(-1.95,1.05,-2.925);GR.vm.add(vq);
+// nội thất và cảnh quan
+bx(ST,11.6,.06,7.6,0xb08a62,-6,.06,0);bx(ST,4.2,1.1,.9,0x6b4a2f,-6,.55,-2.9);bx(ST,4.4,.08,1,0xe8e2d6,-6,1.12,-2.9);
+bx(ST,5.2,.05,.4,0x8a8f94,-8.8,1.05,-3.9);bx(ST,5.2,.05,.4,0x8a8f94,-8.8,1.65,-3.9);
+for(let i=0;i<14;i++)bx(ST,.5,.45,.3,[0xd94f4f,0x3fa56a,0xf2b705,0x2f6fdb][i%4],-11.2+(i%7)*.72,i>6?1.9:1.3,-3.8);
+[-10,-6.5,-3].forEach(x=>{bx(ST,1.3,.06,1.3,0xf1f1f1,x,.78,2.2);bx(ST,.1,.72,.1,0x555,x,.4,2.2);bx(ST,.45,.45,.45,0x2f6fdb,x-1,.28,2.2);bx(ST,.45,.45,.45,0x2f6fdb,x+1,.28,2.2)});
+bx(ST,.9,1.8,.7,0x1f5fa8,-.9,.9,-3.3);bx(ST,.7,.8,.05,0x9ad7ff,-.9,1.3,-2.93);
+cub.forEach(c=>{const o=c.z<-4?-.4:.4;bx(ST,.5,.4,.6,0xffffff,c.x,.2,c.z+o);bx(ST,.5,.5,.18,0xffffff,c.x,.55,c.z+o*1.5)});
+bx(ST,6,.9,.5,0xd8dee3,8,.45,-.4);[6.2,8,9.8].forEach(x=>bx(ST,.5,.1,.4,0x9fb1bd,x,.95,-.4));
+bx(ST,60,.04,12,0x3f7d3a,0,.03,-17);for(let i=0;i<9;i++){const x=-24+i*6;bx(ST,.3,1.6,.3,0x6b4a2f,x,.8,-17);const c=new THREE.Mesh(new THREE.SphereGeometry(1.4,10,8),M(0x2f7d3a));c.position.set(x,2.6,-17);c.castShadow=true;ST.add(c)}
+// khói / môi trường
+[[-10,3.87,2],[-10,3.87,-2],[-2,3.87,2],[-2,3.87,-2]].forEach(p=>smoke(...p));smoke(8,3.18,-4);
+thS(-6,2.2,-3.85);pm(11.8,2,-.9);
+// cột đèn, camera, loa
+const lamps=[];[[-15,-9],[-15,9],[-6,-10],[0,10],[15,-10],[15,10],[15,0],[-6,10]].forEach(p=>{bx(ST,.15,4,.15,0x6b7780,p[0],2,p[1]);
+const l=new THREE.Mesh(new THREE.SphereGeometry(.38,12,8),M(0xffffff,{emissive:0xffe08a,emissiveIntensity:0}));l.position.set(p[0],4.1,p[1]);GR.lt.add(l);lamps.push(l)});
+const cams=[];[[-12.4,-4.3,-1,0],[-.1,-4.3,-1,1],[-12.4,4.3,1,1],[.1,4.3,1,0],[4.3,-.95,1,0,3],[11.7,-.95,1,1,3],[8,-7.05,-1,1,3]].forEach(([x,z,d,t,y])=>{const g=part('cam',x,y||3.7,z,(a,g)=>{const w=0xf1f4f6,k=0x15191d;a(new B(.07,.07,.3),w,0,0,.15);
+if(!t){a(new Cy(.09,.09,.5,18),w,0,0,.5,{rx:PI2});a(new B(.22,.015,.4),w,0,.115,.5);a(new Cy(.058,.058,.02,16),k,0,0,.76,{rx:PI2});for(let i=0;i<8;i++){const q=i*Math.PI/4;a(new Sp(.014,6,4),0xff4040,Math.cos(q)*.078,Math.sin(q)*.078,.755,{b:1})}}
+else{a(new Cy(.13,.13,.05,18),w,0,0,.24,{rx:PI2});a(new Sp(.12,18,12),w,0,0,.36);a(new Cy(.06,.06,.03,16),k,0,-.02,.465,{rx:PI2});for(let i=0;i<8;i++){const q=i*Math.PI/4;a(new Sp(.013,6,4),0xff4040,Math.cos(q)*.082,Math.sin(q)*.082-.02,.455,{b:1})}}});
+g.scale.setScalar(1.7);if(d<0)g.rotation.y=Math.PI;
+const cg=new THREE.ConeGeometry(3,7,20,1,true);cg.translate(0,-3.5,0);const cn=new THREE.Mesh(cg,M(0x4aa3ff,{transparent:true,opacity:.14,side:2}));cn.position.set(x,y||3.7,z);cn.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),new THREE.Vector3(0,-.5,d).normalize());GR.cam.add(cn);cams.push(cn)});
+const spk=[[-6,3.85,2.5],[8,3.05,-.95],[-1,4.3,10]];
+part('sp',...spk[0],a=>{a(new Cy(.28,.28,.06,28),WH,0,0,0);a(new Cy(.22,.22,.066,28),0xcfd6db,0,0,0);a(new Cy(.07,.07,.075,16),DK,0,0,0)});
+const horn=(p,d)=>{const g=part('sp',...p,a=>{a(new Cy(.3,.09,.45,20,1,true),0xaab3ba,0,0,.15,{rx:PI2}).material.side=2;a(new Cy(.1,.1,.32,16),0x39454d,0,0,-.2,{rx:PI2});a(new Sp(.1,12,8),0x39454d,0,0,-.36);a(new B(.05,.05,.45),0x8c99a3,0,-.2,-.1);a(new B(.04,.2,.04),0x8c99a3,0,-.1,-.02)});g.scale.setScalar(1.5);if(d<0)g.rotation.y=Math.PI};
+horn(spk[1],1);horn(spk[2],-1);bx(ST,.15,4.2,.15,0x6b7780,-1,2.1,10.2);
+const rings=[];
+// màn LED
+const cv=document.createElement('canvas');cv.width=256;cv.height=128;const cx=cv.getContext('2d'),tex=new THREE.CanvasTexture(cv);
+const led=new THREE.Mesh(new THREE.PlaneGeometry(6,3),new THREE.MeshBasicMaterial({map:tex}));led.position.set(-15,3,14);led.rotation.y=.5;GR.led.add(led);
+bx(GR.led,.3,3,.3,0x6b7780,-15.2,1.5,14.1);dev('led',-15,5,14,.25);
+[-1.4,1.4].forEach(o=>bx(GR.led,.05,.3,.05,0x6b7780,-6+o,3.78,-3.2));bx(GR.led,3.3,1.7,.08,0x12171b,-6,3,-3.25);
+const led2=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.6),new THREE.MeshBasicMaterial({map:tex}));led2.position.set(-6,3,-3.2);GR.led.add(led2);
+function ad(t,b,f){cx.fillStyle=b;cx.fillRect(0,0,256,128);cx.fillStyle=f||'#fff';cx.font='bold 21px sans-serif';cx.textAlign='center';t.split('|').forEach((s,i)=>cx.fillText(s,128,38+i*34));tex.needsUpdate=true}
+// khách, lửa
+function human(sh,pa,sk,hr){const g=new THREE.Group(),mm=c=>M(c,{roughness:.9}),add=(geo,c,y)=>{const m=new THREE.Mesh(geo,mm(c));m.position.y=y;m.castShadow=true;g.add(m);return m};
+const lim=(w,l,c,y,x)=>{const p=new THREE.Group(),m=new THREE.Mesh(new THREE.CylinderGeometry(w,w*.85,l,8),mm(c));m.position.y=-l/2;m.castShadow=true;p.add(m);p.position.set(x,y,0);g.add(p);return p};
+const lL=lim(.1,.8,pa,.1,-.12),lR=lim(.1,.8,pa,.1,.12),aL=lim(.07,.6,sh,.68,-.3),aR=lim(.07,.6,sh,.68,.3);
+add(new THREE.CylinderGeometry(.22,.19,.62,10),sh,.41);add(new THREE.SphereGeometry(.15,14,10),sk,.94);add(new THREE.SphereGeometry(.16,14,8,0,6.28,0,1.6),hr,.96);
+g.userData={lL,lR,aL,aR};return g}
+function walk(g,p){const u=g.userData,a=Math.sin(p)*.6;u.lL.rotation.x=a;u.lR.rotation.x=-a;u.aL.rotation.x=-a*.8;u.aR.rotation.x=a*.8;g.position.y=.65+Math.abs(Math.sin(p))*.03}
+const SH=[0xd9534f,0x2f6fdb,0x3fa56a,0xf2b705,0xffffff,0x7b5ea7,0x333c47],PA=[0x1f2a44,0x3b3b3b,0x5b4a3a,0x2d4a6b],SK=[0xf0c8a0,0xd9a679,0xb98055,0x8d5a3b],HR=[0x151515,0x2a1a10,0x4a3320];
+const vis=[];for(let i=0;i<18;i++){const m=human(SH[i%7],PA[i%4],SK[i%4],HR[i%3]);m.position.set(rnd(-14,14),.65,rnd(-2,12));m.visible=false;S.add(m);vis.push({m,tg:new THREE.Vector3(rnd(-14,14),.65,rnd(-2,12))})}
+const intr=human(0xb3140f,0x222222,0xe0ac80,0x111111);intr.visible=false;S.add(intr);
+const flames=[];for(let i=0;i<14;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.8}));f.visible=false;S.add(f);flames.push(f)}
+const fl=new THREE.PointLight(0xff6a1a,0,14);fl.position.set(-9,1.5,1);S.add(fl);
+// trạng thái
+const ST_={night:false,lvl:0,power:true,vc:5,fire:0,intr:false,wc:-1,visits:1286,mode:'Bình thường',alarm:false};
+function render(){
+ amb.intensity=ST_.night?.22:.7;sun.intensity=ST_.night?.12:.8;S.background=new THREE.Color(ST_.night?0x070c12:0x9fc6dc);S.fog=new THREE.Fog(ST_.night?0x070c12:0x9fc6dc,45,120);
+ lamps.forEach(l=>l.material.emissiveIntensity=ST_.power&&ST_.night?ST_.lvl:0);
+ vis.forEach((v,i)=>v.m.visible=!ST_.night&&i<ST_.vc);}
+function setCub(){cub.forEach((c,i)=>{c.m.material.color.set(c.o?0xf2b705:0x3ddc97)})}
+setCub();
+// nhật ký, HUD, trạng thái
+const LG=[];const TS=[[/khói|cháy|PCCC|relay/i,'PCCC'],[/Camera|xâm nhập/i,'Camera AI'],[/Loa/i,'Loa IP'],[/Buồng|vệ sinh/i,'Nhà vệ sinh'],[/đèn|dimming/i,'Chiếu sáng'],[/quảng cáo|LED/i,'Màn LED']];
+function toast(t,bad){const s=(TS.find(x=>x[0].test(t))||[0,'Hệ thống'])[1],d=document.createElement('div');d.className='ts'+(bad?' bad':'');d.innerHTML='<b>'+(bad?'Cảnh báo, ':'Thông báo, ')+s+'</b><span>'+t+'</span>';const q=$('#toasts');q.prepend(d);while(q.children.length>4)q.lastChild.remove();setTimeout(()=>d.remove(),7000)}
+function log(t,bad){toast(t,bad);const d=new Date();LG.unshift([d.toTimeString().slice(0,8),t,bad]);$('#log').innerHTML=LG.slice(0,12).map(x=>`<li class="${x[2]?'bad':''}">${x[0]} ${x[1]}</li>`).join('')}
+function ui(){const free=cub.filter(c=>!c.o).length,kw=ST_.power?(8+(ST_.night?ST_.lvl*6:0)+ST_.vc*.3):0;
+ $('#st').innerHTML=`<span>Chế độ</span><b>${ST_.mode}</b><span>Điện hiện tại</span><b>${kw.toFixed(1)} kW</b><span>Khách hôm nay</span><b>${ST_.visits}</b><span>Buồng trống</span><b>${free}/8</b><span>Khói</span><b>${ST_.fire?(ST_.fire*3.2).toFixed(1)+'%':'0.02%'}</b><span>Pin NLMT (ước tính)</span><b>${ST_.night?0:10.8} kW</b><span>Trụ sạc</span><b>2/3 đang sạc</b><span>Pin lưu trữ</span><b>${ST_.power?(ST_.night?'62%':'88%'):'Cấp dự phòng'}</b><span>Mức đèn</span><b>${ST_.power?Math.round(ST_.lvl*100):0}%</b>`;
+ $('#hud').innerHTML=`<b>${ST_.night?'Ban đêm':'Ban ngày'}</b>`+(ST_.alarm?'<b class="bad">CẢNH BÁO</b>':'')+(ST_.power?'':'<b class="bad">Đã ngắt điện tổng</b>')}
+// kịch bản
+let tm=[];const later=(ms,f)=>tm.push(setTimeout(f,ms));
+function speak(i){const r=new THREE.Mesh(new THREE.RingGeometry(.4,.55,24),new THREE.MeshBasicMaterial({color:0xff7bd5,transparent:true,side:2}));r.position.set(...spk[i]);r.rotation.x=Math.PI/2;r.life=0;S.add(r);rings.push(r)}
+function reset(){tm.forEach(clearTimeout);tm=[];Object.assign(ST_,{night:false,lvl:0,power:true,vc:5,fire:0,intr:false,wc:-1,mode:'Bình thường',alarm:false});
+ cub.forEach((c,i)=>c.o=i%3==0?1:0);setCub();intr.visible=false;flames.forEach(f=>f.visible=false);fl.intensity=0;cams.forEach(c=>c.material.color.set(0x4aa3ff));ad('QUAN ANH TECHNOLOGY|Smart Mini Hub|0937.677.889','#111111','#f2b705');render();ui()}
+const SC=[
+['Ngày bình thường',()=>{reset();log('Hệ thống hoạt động bình thường, 600/600 trạm online (giả định).')}],
+['Giờ cao điểm',()=>{reset();ST_.vc=17;ST_.mode='Cao điểm';cub.forEach((c,i)=>c.o=i!=6?1:0);setCub();ST_.visits+=140;render();ui();log('Camera AI: lượng khách tăng, 63% công suất khu nghỉ.');
+ later(1500,()=>{ad('KHUYẾN MÃI|Quan Anh Technology|Smart Mini Hub','#2b1d00','#f2b705');log('Lịch quảng cáo tự chuyển sang nội dung giờ cao điểm.')});
+ later(3000,()=>{log('Nhà vệ sinh: 7/8 buồng có người. Gửi ticket dọn dẹp tới nhân viên gần nhất qua app.');ui()})}],
+['Đêm vắng khách',()=>{reset();ST_.night=true;ST_.lvl=.2;ST_.vc=0;ST_.mode='Bảo vệ ban đêm';render();ui();ad('SMART MINI HUB|Quan Anh Technology|Chúc thượng lộ bình an','#0b0b0b','#f2b705');log('Mặt trời lặn: đèn chuyển sang dimming 20%, camera AI khóa ranh giới cảnh báo.')}],
+['Ở quá lâu trong WC',()=>{reset();ST_.mode='Cảnh báo nhà vệ sinh';cub[5].o=1;setCub();ui();log('Buồng 6: cảm biến hiện diện ghi nhận người ở 20 phút.');
+ later(1500,()=>{ST_.wc=5;ST_.alarm=true;ui();log('Quá ngưỡng 25 phút, không có chuyển động. Cảnh báo mức cao.',1)});
+ later(3000,()=>{speak(1);log('Loa Zycoo phát câu hỏi thăm trong khu vệ sinh, chờ phản hồi.')});
+ later(5000,()=>{log('Không phản hồi. Đẩy thông báo và tạo ticket ưu tiên cao cho nhân viên trực.',1)})}],
+['Cháy ở sảnh',()=>{reset();ST_.mode='Báo cháy';ui();log('Cảm biến khói khu sảnh phát hiện khói.',1);ST_.fire=1;ST_.alarm=true;
+ later(1000,()=>{ST_.fire=3;speak(0);log('Còi cảm biến 90dB kêu. Hub gửi sự kiện, app nhận cảnh báo.',1)});
+ later(2000,()=>{ST_.power=false;ST_.lvl=0;render();ui();log('Hub kích relay T2: ngắt điện tổng, tránh chập cháy diện rộng.',1);log('Pin lưu trữ tiếp tục cấp điện cho camera, loa và PCCC.')});
+ later(3000,()=>{speak(0);speak(2);ad('SƠ TÁN|CHÁY','#b3140f');log('Loa Zycoo phát thông báo sơ tán, màn LED hiện màn hình khẩn cấp.',1)});
+ later(4000,()=>{ST_.fire=5;log('Gửi SMS, gọi điện, push cho quản lý và PCCC. Tạo sự cố, thời gian xử lý mô phỏng: 4 giây.',1)})}],
+['Xâm nhập ban đêm',()=>{reset();ST_.night=true;ST_.lvl=.2;ST_.vc=0;ST_.mode='Xâm nhập';render();ui();intr.visible=true;intr.position.set(-20,.75,14);intr.path=0;log('Camera Hikvision: phát hiện người trong vùng cấm.',1);
+ later(1200,()=>{ST_.alarm=true;cams.forEach(c=>c.material.color.set(0xff2d2d));ST_.lvl=1;render();ui();log('Đèn chuyển sáng 100%, camera đánh dấu mục tiêu.',1)});
+ later(2500,()=>{speak(2);speak(0);log('Loa Zycoo phát cảnh báo xua đuổi. Gửi video và thông báo cho nhân viên trực.',1)})}]];
+SC.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[0];b.onclick=()=>{document.querySelectorAll('#sc button').forEach(x=>x.classList.remove('on'));b.classList.add('on');s[1]()};$('#sc').appendChild(b)});
+const ZN=[['Tổng quan',.7,1,36,0,1,1],['Sảnh và quầy OCOP',.25,1.2,12,-6,1.4,-1],['Nhà vệ sinh',.3,.9,12,8,1.2,-4],['Khu sạc xe',-.4,1.2,13,8,.8,7],['Cổng và màn LED',.5,1.25,14,-14,2,13]];
+ZN.forEach(z=>{const b=document.createElement('button');b.textContent=z[0];b.onclick=()=>fly={th:z[1],ph:z[2],dist:z[3],t:new THREE.Vector3(z[4],z[5],z[6])};$('#zn').appendChild(b)});
+$('#lg').innerHTML=GD.map(g=>`<label><input type="checkbox" checked data-k="${g[0]}"><i style="background:${g[1]}"></i><span>${g[2]}<small>${g[3]}</small></span></label>`).join('');
+document.querySelectorAll('#lg input').forEach(c=>c.onchange=()=>GR[c.dataset.k].visible=c.checked);
+// vòng lặp
+function loop(t){requestAnimationFrame(loop);const s=t/1000;
+ vis.forEach((v,i)=>{if(!v.m.visible)return;const d=v.tg.clone().sub(v.m.position);d.y=0;if(d.length()<.3)v.tg.set(rnd(-14,14),.65,rnd(-2,12));else{d.normalize();v.m.position.addScaledVector(d,.03);v.m.rotation.y=Math.atan2(d.x,d.z)}walk(v.m,s*5+i)});
+ if(intr.visible){const q=new THREE.Vector3(-6,.75,5.5),d=q.clone().sub(intr.position);d.y=0;if(d.length()>.3){d.normalize();intr.position.addScaledVector(d,.045);intr.rotation.y=Math.atan2(d.x,d.z);walk(intr,s*6)}}
+ if(ST_.wc>=0){cub[ST_.wc].m.material.color.set(Math.sin(s*9)>0?0xff2d2d:0x7a1010)}
+ if(ST_.fire){flames.forEach((f,i)=>{f.visible=true;f.position.set(-9+Math.sin(s*3+i)*.8,.4+((s*1.5+i*.4)%3),1+Math.cos(s*2+i)*.8);f.scale.setScalar(.6+Math.sin(s*7+i)*.25)});fl.intensity=2+Math.sin(s*20)}
+ for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.life+=.02;r.scale.setScalar(1+r.life*8);r.material.opacity=1-r.life;if(r.life>1){S.remove(r);rings.splice(i,1)}}
+ if(fly){th+=(fly.th-th)*.06;ph+=(fly.ph-ph)*.06;dist+=(fly.dist-dist)*.06;tg.lerp(fly.t,.06);cam()}
+ R.render(S,C)}
+let n=0;setInterval(()=>{if(!ST_.night&&ST_.power)ST_.visits+=ST_.vc>10?3:1;ui()},1500);
+rs();cam();reset();log('Trạm mẫu sẵn sàng. Chọn một kịch bản để bắt đầu.');requestAnimationFrame(loop);
+</script></body></html>
