@@ -30,6 +30,15 @@ button:hover,button:focus-visible{border-color:var(--ac);outline:none}button.on{
 .note{color:var(--mu);font-size:12px;margin:8px 0 0}
 #toasts{position:absolute;right:10px;top:10px;width:min(300px,62%);display:flex;flex-direction:column;gap:6px;pointer-events:none}.ts{background:rgba(10,20,28,.9);color:#e8f1f5;border-left:4px solid #38c3d0;border-radius:6px;padding:7px 10px;font-size:12px}.ts.bad{border-color:#ff6a5c}.ts b{display:block}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style><style>/* mobile fix 16/12/2026 */
+@media(max-width:720px){
+html,body{overflow-x:hidden!important;max-width:100vw}
+img,canvas,svg,video{max-width:100%!important}
+.pn,.info,.card,.panel,.ctl,.hd{max-width:92vw!important;box-sizing:border-box}
+.pn{font-size:12px!important;padding:8px 10px!important;max-height:38vh;overflow:auto}
+button,.btn,.b{max-width:100%;white-space:normal}
+input,select{max-width:100%}
+}
 </style></head><body>
 <header><h1>Quan Anh Technology smart mini hub – trạm mẫu mô phỏng 3D</h1>
 <p>Kéo chuột để xoay, cuộn để phóng to. Chọn kịch bản bên phải để xem thiết bị phản ứng. Bố cục trạm và số lượng thiết bị là giả định để minh họa.</p></header>

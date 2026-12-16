@@ -57,6 +57,15 @@ pre{background:#0a0a0a;border:1px solid #333;border-radius:6px;padding:12px;over
 #autobar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#1a1500;border-bottom:1px solid #4a3b00;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #autobar select{width:auto}#cap{flex:1;min-width:220px;color:var(--vang);font-weight:600}
 body.auto .wrap,body.auto .ov{pointer-events:none}
+</style><style>/* mobile fix 16/12/2026 */
+@media(max-width:720px){
+html,body{overflow-x:hidden!important;max-width:100vw}
+img,canvas,svg,video{max-width:100%!important}
+.pn,.info,.card,.panel,.ctl,.hd{max-width:92vw!important;box-sizing:border-box}
+.pn{font-size:12px!important;padding:8px 10px!important;max-height:38vh;overflow:auto}
+button,.btn,.b{max-width:100%;white-space:normal}
+input,select{max-width:100%}
+}
 </style></head><body>
 <header><div class="logo">QA</div><div class="brand"><b>QA<i>PACK</i></b><small>Smart Packing Evidence System – bản mô phỏng quy trình</small></div><div class="r">Mỗi đơn hàng – Một bằng chứng đóng gói.<br>Dữ liệu trong bản này chỉ là giả lập</div></header>
 <div id="autobar"><button class="btn y" id="ab">▶ CHẠY TỰ ĐỘNG</button><button class="btn r" id="as" hidden>■ DỪNG</button><select id="spd" aria-label="Tốc độ"><option value="1.4">Chậm</option><option value="1" selected>Vừa</option><option value="0.6">Nhanh</option></select><span id="cap" aria-live="polite">Bấm CHẠY TỰ ĐỘNG để xem toàn bộ quy trình tự diễn ra, hoặc tự bấm từng bước bên dưới.</span></div>

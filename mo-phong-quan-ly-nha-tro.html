@@ -49,7 +49,16 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{co
 .cam{position:relative;height:200px;background:linear-gradient(135deg,#0b0b0b,#1c1708);border:1px solid var(--gold);overflow:hidden;margin-top:12px}.cam::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(212,175,55,.5);animation:sc 3s linear infinite}@keyframes sc{from{top:0}to{top:100%}}.lv{position:absolute;top:8px;left:10px;font-size:12px;color:var(--bad)}.cl{position:absolute;bottom:8px;right:10px;font-size:12px;color:var(--gold2)}.cn{position:absolute;bottom:8px;left:10px;font-size:12px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-</head>
+<style>/* mobile fix 16/12/2026 */
+@media(max-width:720px){
+html,body{overflow-x:hidden!important;max-width:100vw}
+img,canvas,svg,video{max-width:100%!important}
+.pn,.info,.card,.panel,.ctl,.hd{max-width:92vw!important;box-sizing:border-box}
+.pn{font-size:12px!important;padding:8px 10px!important;max-height:38vh;overflow:auto}
+button,.btn,.b{max-width:100%;white-space:normal}
+input,select{max-width:100%}
+}
+</style></head>
 <body>
 <div class="wrap">
  <div class="top">
