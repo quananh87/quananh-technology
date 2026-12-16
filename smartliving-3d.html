@@ -75,6 +75,13 @@ nav{max-height:26vh!important;border-right:0!important;border-bottom:1px solid v
 .bq{max-width:44vw!important;font-size:12px!important}
 }
 @media(max-height:500px){.info{display:none!important}nav{max-height:22vh!important}}
+</style><style>/* info toggle 16/12 */
+#qaInfoBtn{display:none}
+@media(max-width:1024px){
+.info{display:none!important}
+.info.qa-show{display:block!important;max-height:70vh;overflow:auto}
+#qaInfoBtn{display:block;position:fixed;left:10px;bottom:10px;z-index:50;background:#ffc400;color:#000;border:0;border-radius:24px;padding:10px 18px;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+}
 </style></head>
 <body>
 <div class="app">
@@ -416,5 +423,11 @@ new ResizeObserver(fit).observe(cv.parentElement);fit();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>cur&&show(curCode));
 const h0=location.hash.slice(1);show(DATA.some(x=>x[0]==h0)?h0:'V01');
 </script>
-</body>
+<script>/* info toggle 16/12 */
+document.addEventListener('DOMContentLoaded',function(){
+ var b=document.createElement('button');b.id='qaInfoBtn';b.textContent='Chi tiết';
+ b.onclick=function(){var i=document.querySelector('.info');if(i){i.classList.toggle('qa-show');b.textContent=i.classList.contains('qa-show')?'Ẩn chi tiết':'Chi tiết';}};
+ document.body.appendChild(b);
+});
+</script></body>
 </html>
